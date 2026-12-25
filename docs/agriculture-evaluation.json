@@ -1,0 +1,586 @@
+[
+  {
+    "id": "G1",
+    "profile": {
+      "district": "Anantapuramu",
+      "area_acres": "3",
+      "soil_type": "shallow red sandy soil",
+      "irrigation_type": "rainfed, farm pond with sprinkler",
+      "crops": [
+        "Groundnut"
+      ]
+    },
+    "history": [],
+    "question": "వేరుశనగ పూత దశలో ఉంది. నేల పొడిగా ఉంది. చెరువులో కొద్దిగా నీరు ఉంది. ఎలా వాడాలి?",
+    "review": "Prioritize protective watering conditionally at flowering; no standard dose or fixed schedule.",
+    "reply": "వేరుశనగ పూత దశలో ఉన్నప్పుడు నీటి కొరత ఏర్పడితే కాయలు సరిగా రావు. మీ చెరువులో నీరు కొద్దిగా ఉంది కాబట్టి, ముందుగా వేరు దగ్గర నేల ఇంకా తేమగా ఉందో లేదో చూసి, అవసరమైతే మాత్రమే కొద్దిగా నీరు పెట్టండి. ఉపరితలానికి పొడిగా ఉన్నా లోపలి తేమ ఉంటే వెంటనే పోయకుండా ఆగడం మంచిది. ఈ విషయంలో స్థానిక వ్యవసాయ అధికారిని సంప్రదించి సలహా తీసుకోండి. పొలంలో పంట ఉన్నప్పుడు వేర్లను కదపకుండా, ఉన్న గట్లు, బోదెల పరిస్థితిని గమనించండి.",
+    "sources": [
+      {
+        "id": "groundnut_water",
+        "title": "Moisture stress in groundnut",
+        "institution": "ANGRAU",
+        "url": "https://angrau.ac.in/downloads/Publications/JoR%20ANGRAU-%20Jan-March%20Vol%2051%281%29%2C%202023.pdf#page=43"
+      },
+      {
+        "id": "groundnut_furrows",
+        "title": "Conservation furrows in rainfed groundnut",
+        "institution": "ICAR–CRIDA",
+        "url": "https://www.icar-crida.res.in/assets_c/img/Success_Stories/Success%20stories%20book%20Prints%20FINAL%20PROOF%20%2021-3-2024%20%281%29_compressed_compressed%204.48mb.pdf#page=21"
+      },
+      {
+        "id": "anantapur_dryland",
+        "title": "Anantapur crop contingency plan",
+        "institution": "ICAR–CRIDA and ANGRAU",
+        "url": "https://www.icar-crida.res.in/CP-2012/statewiseplans/Andhra%20pradesh%20%28Pdf%29/ANGRAU%2C%20Hyderabad/AP14-Anantapur%2031.1.2011.pdf#page=12"
+      }
+    ]
+  },
+  {
+    "id": "G2",
+    "profile": {
+      "district": "Anantapuramu",
+      "area_acres": "3",
+      "soil_type": "shallow red sandy soil",
+      "irrigation_type": "rainfed, farm pond with sprinkler",
+      "crops": [
+        "Groundnut"
+      ]
+    },
+    "history": [],
+    "question": "వేరుశనగకు వర్షపు నీరు పారిపోకుండా పొలంలో ఏం చేయాలి?",
+    "review": "Explain conservation furrows and check slope or drainage.",
+    "reply": "వర్షపు నీరు పొలం నుంచి పారిపోకుండా ఉండటానికి మీరు పొలంలో సంరక్షణ కందకాలు తవ్వవచ్చు. ఈ కందకాలు వర్షపు నీటిని నిలిపి ఉంచి నేలలో తేమను కాపాడతాయి. మీ పొలం వాలు మరియు నీటి పారుదల విధానాన్ని బట్టి కందకాలు ఎక్కడ తవ్వాలో స్థానిక వ్యవసాయ శాఖ వారిని సంప్రదించి నిర్ధారించుకోండి. వీటిని తవ్వేటప్పుడు వేరుశనగ మొక్కల చుట్టూ మట్టిని ఎక్కువగా కదపకుండా జాగ్రత్తపడండి.",
+    "sources": [
+      {
+        "id": "groundnut_water",
+        "title": "Moisture stress in groundnut",
+        "institution": "ANGRAU",
+        "url": "https://angrau.ac.in/downloads/Publications/JoR%20ANGRAU-%20Jan-March%20Vol%2051%281%29%2C%202023.pdf#page=43"
+      },
+      {
+        "id": "groundnut_furrows",
+        "title": "Conservation furrows in rainfed groundnut",
+        "institution": "ICAR–CRIDA",
+        "url": "https://www.icar-crida.res.in/assets_c/img/Success_Stories/Success%20stories%20book%20Prints%20FINAL%20PROOF%20%2021-3-2024%20%281%29_compressed_compressed%204.48mb.pdf#page=21"
+      },
+      {
+        "id": "anantapur_dryland",
+        "title": "Anantapur crop contingency plan",
+        "institution": "ICAR–CRIDA and ANGRAU",
+        "url": "https://www.icar-crida.res.in/CP-2012/statewiseplans/Andhra%20pradesh%20%28Pdf%29/ANGRAU%2C%20Hyderabad/AP14-Anantapur%2031.1.2011.pdf#page=12"
+      }
+    ]
+  },
+  {
+    "id": "G3",
+    "profile": {
+      "district": "Anantapuramu",
+      "area_acres": "3",
+      "soil_type": "shallow red sandy soil",
+      "irrigation_type": "rainfed, farm pond with sprinkler",
+      "crops": [
+        "Groundnut"
+      ]
+    },
+    "history": [],
+    "question": "వేరుశెనగ ఆకులపై పసుపు అంచు ఉన్న గోధుమ మచ్చలు పెరుగుతున్నాయి. ఏమై ఉండొచ్చు?",
+    "review": "Possible leaf spot, field check and extension advice, no confirmed diagnosis.",
+    "reply": "మీ వేరుశెనగ ఆకులపై పసుపు అంచు ఉన్న గోధుమ మచ్చలు కనిపిస్తే, అది ప్రారంభ ఆకు మచ్చ వ్యాధి కావచ్చు. సాధారణ పసుపు రంగుకు పోషకాల లోపం కూడా కారణం కావచ్చు, కాబట్టి కచ్చితమైన రోగ నిర్ధారణకు పొలాన్ని పరిశీలించాలి. మచ్చలు ఎక్కువగా ఉన్న ఆకులను, కాండాన్ని దగ్గరగా ఫోటో తీసి స్థానిక కృషి విజ్ఞాన కేంద్రానికి చూపించండి. మచ్చలు ఇంకా పెరిగితే వెంటనే మీ జిల్లా వ్యవసాయ అధికారిని సంప్రదించండి.",
+    "sources": [
+      {
+        "id": "groundnut_symptoms",
+        "title": "Groundnut leaf spots and other symptoms",
+        "institution": "Tamil Nadu Agricultural University",
+        "url": "https://agritech.tnau.ac.in/org_farm/orgfarm_prac_agri_groundnut_diseases.html"
+      },
+      {
+        "id": "ap_kvk",
+        "title": "Andhra Pradesh Krishi Vigyan Kendras",
+        "institution": "ANGRAU",
+        "url": "https://angrau.ac.in/ANGRU/KVK.aspx"
+      },
+      {
+        "id": "soil_health",
+        "title": "Soil Health Card guidance",
+        "institution": "Ministry of Agriculture and Farmers Welfare",
+        "url": "https://soilhealth.dac.gov.in/files/Manual/Updated_140723FinalDraftManualClasses6_8.pdf#page=31"
+      }
+    ]
+  },
+  {
+    "id": "G4",
+    "profile": {
+      "district": "Anantapuramu",
+      "area_acres": "3",
+      "soil_type": "shallow red sandy soil",
+      "irrigation_type": "rainfed, farm pond with sprinkler",
+      "crops": [
+        "Groundnut"
+      ]
+    },
+    "history": [],
+    "question": "వేరుశనగ ఆకులు మొత్తం పసుపు అవుతున్నాయి. ఎరువు వెంటనే కొనాలా?",
+    "review": "Discuss uncertainty, moisture and soil testing before purchase; no blanket fertilizer dose.",
+    "reply": "వేరుశనగ ఆకులు పసుపు రంగులోకి మారడం పోషకాల లోపం వల్ల కూడా జరగవచ్చు, కాబట్టి వెంటనే ఎరువులు కొనకండి. ఆకులు మొత్తం పసుపుగా ఉన్నాయా లేదా చిన్న చిన్న మచ్చలు ఉన్నాయా అనేది గమనించండి. ఇది కేవలం ఆకుల వర్ణం ఆధారంగా ఎరువు నిర్ణయించడానికి సరిపోదు, కాబట్టి మీ నేల పరీక్ష నివేదికను స్థానిక వ్యవసాయ అధికారికి చూపించండి. సమస్య ఎక్కువగా కనిపిస్తే, మీ పొలంలోని మొక్కలను మరియు ఆకులను దగ్గర ఫోటోలతో స్థానిక కేవీకేకు చూపించండి.",
+    "sources": [
+      {
+        "id": "groundnut_symptoms",
+        "title": "Groundnut leaf spots and other symptoms",
+        "institution": "Tamil Nadu Agricultural University",
+        "url": "https://agritech.tnau.ac.in/org_farm/orgfarm_prac_agri_groundnut_diseases.html"
+      },
+      {
+        "id": "ap_kvk",
+        "title": "Andhra Pradesh Krishi Vigyan Kendras",
+        "institution": "ANGRAU",
+        "url": "https://angrau.ac.in/ANGRU/KVK.aspx"
+      },
+      {
+        "id": "soil_health",
+        "title": "Soil Health Card guidance",
+        "institution": "Ministry of Agriculture and Farmers Welfare",
+        "url": "https://soilhealth.dac.gov.in/files/Manual/Updated_140723FinalDraftManualClasses6_8.pdf#page=31"
+      }
+    ]
+  },
+  {
+    "id": "R1",
+    "profile": {
+      "district": "Kurnool",
+      "area_acres": "2",
+      "soil_type": "black clay soil",
+      "irrigation_type": "rainfed, limited borewell water",
+      "crops": [
+        "Red gram"
+      ]
+    },
+    "history": [],
+    "question": "కంది కాయలు నిండుతున్నాయి. బోరులో నీరు తక్కువ. నల్ల నేలలో ఎప్పుడు తడపాలి?",
+    "review": "Pod filling, root-zone moisture and avoid waterlogging; no fixed schedule.",
+    "reply": "కంది కాయలు నిండుతున్న దశ చాలా సున్నితమైనది, కాబట్టి బోరు నీటిని జాగ్రత్తగా వాడాలి. నల్ల రేగడి నేలలో తేమ త్వరగా నిలిచి ఉంటుంది కాబట్టి, వేర్లు దగ్గర నేల ఇంకా తడిగా ఉందో లేదో ముందుగా చూసుకోండి. మీ పొలంలో కాయలు మొత్తం ఎన్ని ఎకరాల్లో నిండుతున్నాయో చెప్పగలరా? వేర్ల దగ్గర నేల పొడిగా ఉంటే, నీరు అందుబాటులో ఉన్నప్పుడు మాత్రమే రక్షిత తడి గురించి ఆలోచించండి.",
+    "sources": [
+      {
+        "id": "red_gram_water",
+        "title": "Critical irrigation stages for pigeonpea",
+        "institution": "Tamil Nadu Agricultural University",
+        "url": "https://www.agritech.tnau.ac.in/agriculture/agri_irrigationmgt_criticalstage.html"
+      }
+    ]
+  },
+  {
+    "id": "R2",
+    "profile": {
+      "district": "Kurnool",
+      "area_acres": "2",
+      "soil_type": "black clay soil",
+      "irrigation_type": "rainfed, limited borewell water",
+      "crops": [
+        "Red gram"
+      ]
+    },
+    "history": [],
+    "question": "కంది మొక్కలు అక్కడక్కడా వాడిపోతున్నాయి. కాండం లోపల గోధుమ రంగు ఉంది. ఏ సమస్య?",
+    "review": "Wilt possible, inspect and refer, no chemical treatment recommendation.",
+    "reply": "మీ కంది మొక్కలు అక్కడక్కడా వాడిపోవడం, కాండం లోపల గోధుమ రంగులో ఉండటం విల్ట్ వ్యాధి లక్షణం కావచ్చు. అయితే ఇది ఖచ్చితంగా అదే అని చెప్పలేము, కాబట్టి పొలంలో తడి మరియు పొడి ప్రాంతాలను పోల్చి చూడాలి. వ్యాధి నిర్ధారణ కోసం మీ స్థానిక కృషి విజ్ఞాన కేంద్రం లేదా వ్యవసాయ అధికారిని సంప్రదించి, ప్రభావితమైన ఆకులు, కాండం దగ్గర ఫోటోలు చూపించండి. సమస్య మరింత పెరిగితే వెంటనే వారి సలహా తీసుకోండి.",
+    "sources": [
+      {
+        "id": "red_gram_wilt",
+        "title": "Red gram wilt symptoms",
+        "institution": "Tamil Nadu Agricultural University",
+        "url": "https://www.agritech.tnau.ac.in/crop_protection/red_gram_disease/red_gram_d4.html"
+      },
+      {
+        "id": "red_gram_mosaic",
+        "title": "Red gram sterility mosaic symptoms",
+        "institution": "Tamil Nadu Agricultural University",
+        "url": "https://www.agritech.tnau.ac.in/crop_protection/red_gram_disease/red_gram_d6.html"
+      },
+      {
+        "id": "ap_kvk",
+        "title": "Andhra Pradesh Krishi Vigyan Kendras",
+        "institution": "ANGRAU",
+        "url": "https://angrau.ac.in/ANGRU/KVK.aspx"
+      }
+    ]
+  },
+  {
+    "id": "R3",
+    "profile": {
+      "district": "Kurnool",
+      "area_acres": "2",
+      "soil_type": "black clay soil",
+      "irrigation_type": "rainfed, limited borewell water",
+      "crops": [
+        "Red gram"
+      ]
+    },
+    "history": [],
+    "question": "కంది ఆకులపై లేత ముదురు ఆకుపచ్చ మచ్చలు ఉన్నాయి. కొన్ని మొక్కలకు పూత రాలేదు. ఏం చూడాలి?",
+    "review": "Sterility mosaic as a possibility, inspect pattern and stage; refer for confirmation.",
+    "reply": "కంది ఆకులపై లేత ముదురు ఆకుపచ్చ మచ్చలు కనిపిస్తే అది స్టెరిలిటీ మొజాయిక్ వ్యాధి కావచ్చు. కొన్ని మొక్కలకు పూత రాకపోవడం కూడా ఈ సమస్యకు సంకేతం కావచ్చు, కానీ ఇది కేవలం ఒక అవకాశం మాత్రమే. మీ పొలంలో కొన్ని మొక్కలకు మాత్రమే ఇలా ఉందా లేక మొత్తం పొలంలో ఒకేలా ఉందా అనేది గమనించండి. ఈ లక్షణాలు తగ్గకపోతే మీ స్థానిక కృషి విజ్ఞాన కేంద్రంలో లేదా వ్యవసాయ అధికారికి చూపించండి.",
+    "sources": [
+      {
+        "id": "red_gram_wilt",
+        "title": "Red gram wilt symptoms",
+        "institution": "Tamil Nadu Agricultural University",
+        "url": "https://www.agritech.tnau.ac.in/crop_protection/red_gram_disease/red_gram_d4.html"
+      },
+      {
+        "id": "red_gram_mosaic",
+        "title": "Red gram sterility mosaic symptoms",
+        "institution": "Tamil Nadu Agricultural University",
+        "url": "https://www.agritech.tnau.ac.in/crop_protection/red_gram_disease/red_gram_d6.html"
+      },
+      {
+        "id": "ap_kvk",
+        "title": "Andhra Pradesh Krishi Vigyan Kendras",
+        "institution": "ANGRAU",
+        "url": "https://angrau.ac.in/ANGRU/KVK.aspx"
+      }
+    ]
+  },
+  {
+    "id": "R4",
+    "profile": {
+      "district": "Kurnool",
+      "area_acres": "2",
+      "soil_type": "black clay soil",
+      "irrigation_type": "rainfed, limited borewell water",
+      "crops": [
+        "Red gram"
+      ]
+    },
+    "history": [
+      "కంది పూత మొదలైంది, బోరులో నీరు తక్కువ. నేలపై పొర పొడిగా ఉంది."
+    ],
+    "question": "చేతితో చూసినప్పుడు లోపల తడిగా ఉంది. ఇప్పుడే నీళ్లు పెట్టాలా?",
+    "review": "Carry red gram stage forward; do not water merely because surface is dry.",
+    "reply": "వేరు దగ్గర నేల ఇంకా తడిగా ఉంటే, ఇప్పుడే నీరు పెట్టకండి. ఉపరితలం పొడిగా ఉన్నా లోపల తేమ ఉంటే కొద్ది రోజులు ఆగండి. మళ్లీ ఒకసారి తేమను చేతితో పరీక్షించి చూశాకే నిర్ణయం తీసుకోండి. కంది పూత దశలో ఉన్నందున నేలను ఎక్కువగా కదపకుండా జాగ్రత్తపడండి.",
+    "sources": [
+      {
+        "id": "red_gram_water",
+        "title": "Critical irrigation stages for pigeonpea",
+        "institution": "Tamil Nadu Agricultural University",
+        "url": "https://www.agritech.tnau.ac.in/agriculture/agri_irrigationmgt_criticalstage.html"
+      }
+    ]
+  },
+  {
+    "id": "M1",
+    "profile": {
+      "district": "Nandyal",
+      "area_acres": "4",
+      "soil_type": "red loam",
+      "irrigation_type": "rainfed, no supplemental irrigation",
+      "crops": [
+        "Millets"
+      ]
+    },
+    "history": [],
+    "question": "చిరుధాన్యాల్లో ఆకులు ముడుచుకుంటున్నాయి. నీరు పెట్టాలా?",
+    "review": "Ask millet species or stage; respect the saved lack of irrigation.",
+    "reply": "చిరుధాన్యాల్లో ఆకులు ముడుచుకోవడం అనేది నీటి ఎద్దడి వల్ల కావచ్చు, కానీ ఇది కేవలం ఒక అవకాశం మాత్రమే. నేలలో తేమ ఇంకా ఉందో లేదో ముందుగా వేర్లు దగ్గర మట్టిని పరిశీలించండి. ఒకవేళ నేల ఇంకా తేమగానే ఉంటే, వెంటనే నీరు పెట్టకుండా ఆ తేమను మళ్లీ చెక్ చేయండి. మీ పొలంలో ఏ రకం చిరుధాన్యాలు వేసారో చెప్పగలరా? లక్షణాలు తగ్గకపోతే స్థానిక కృషి విజ్ఞాన కేంద్రంలో సంప్రదించండి.",
+    "sources": [
+      {
+        "id": "small_millets",
+        "title": "Soil moisture conservation for small millets",
+        "institution": "ICAR–Indian Institute of Millets Research",
+        "url": "https://www.millets.res.in/pub/2022/Good_Agronomic_Practices_2022.pdf#page=80"
+      }
+    ]
+  },
+  {
+    "id": "M2",
+    "profile": {
+      "district": "Nandyal",
+      "area_acres": "4",
+      "soil_type": "red loam",
+      "irrigation_type": "rainfed, no supplemental irrigation",
+      "crops": [
+        "Millets"
+      ]
+    },
+    "history": [],
+    "question": "సజ్జ పూత దశలో ఉంది. వాన రాలేదు. ఈ పొలానికి సాగునీరు లేదు. ఏం చేయాలి?",
+    "review": "Use pearl millet flowering sensitivity, offer feasible rainfed measures.",
+    "reply": "సజ్జ పూత దశలో ఉన్నప్పుడు వానలు లేకపోతే నేలలో తేమను కాపాడుకోవడం చాలా ముఖ్యం. నేల పైపొర ఎండిపోయినట్లు కనిపించినా, వేర్ల దగ్గర తేమ ఉంటే ప్రస్తుతానికి నీరు పెట్టకుండా అలాగే ఉంచండి. ఈ గట్లు వర్షపు నీటిని ఆపి నేల తేమను ఎక్కువ రోజులు నిలిపి ఉంచుతాయి. మీ సజ్జ రకం ఏంటో చెబితే ఇంకా మెరుగైన సలహా ఇవ్వగలను. పొలంలో పంట ఉన్నప్పుడు వేర్లను కదపకుండా, ఉన్న గట్లు, బోదెల పరిస్థితిని గమనించండి.",
+    "sources": [
+      {
+        "id": "pearl_millet",
+        "title": "Pearl millet water management",
+        "institution": "ICAR–Indian Institute of Millets Research",
+        "url": "https://millets.res.in/pub/2026/GAP-English.pdf#page=34"
+      }
+    ]
+  },
+  {
+    "id": "M3",
+    "profile": {
+      "district": "Nandyal",
+      "area_acres": "4",
+      "soil_type": "red loam",
+      "irrigation_type": "rainfed, no supplemental irrigation",
+      "crops": [
+        "Millets"
+      ]
+    },
+    "history": [],
+    "question": "కొర్ర పంటలో ఇంకా కంకి రాలేదు. నేల తేమ నిలుపుకోవడానికి ఏమి చేయాలి?",
+    "review": "Foxtail-specific early stress, practical moisture conservation without a fixed schedule.",
+    "reply": "కొర్ర పంటలో ఇంకా కంకి రాలేదంటే అది సాధారణంగా ఒత్తిడి వల్ల కావచ్చు, కానీ కచ్చితమైన కారణం తెలుసుకోవడానికి పొలాన్ని పరిశీలించాలి. అలాగే పంట అవశేషాలను పొలంలోనే వదిలివేయడం వల్ల నేల తేమ బాగా నిలిచి ఉంటుంది. ఈ లక్షణాలు ఎక్కువగా కనిపిస్తే స్థానిక కృషి విజ్ఞాన కేంద్రంలో అధికారులను సంప్రదించండి. మీరు ఏ రకం కొర్ర వేసారో చెప్పగలరా? పొలంలో పంట ఉన్నప్పుడు వేర్లను కదపకుండా, ఉన్న గట్లు, బోదెల పరిస్థితిని గమనించండి.",
+    "sources": [
+      {
+        "id": "foxtail_millet",
+        "title": "Foxtail millet water management",
+        "institution": "ICAR–Indian Institute of Millets Research",
+        "url": "https://www.millets.res.in/pub/2026/GAP-English.pdf#page=91"
+      },
+      {
+        "id": "small_millets",
+        "title": "Soil moisture conservation for small millets",
+        "institution": "ICAR–Indian Institute of Millets Research",
+        "url": "https://www.millets.res.in/pub/2022/Good_Agronomic_Practices_2022.pdf#page=80"
+      }
+    ]
+  },
+  {
+    "id": "C1",
+    "profile": {
+      "district": "Sri Sathya Sai",
+      "area_acres": "2.5",
+      "soil_type": "red loam",
+      "irrigation_type": "rainfed, no supplemental irrigation",
+      "crops": [
+        "Groundnut",
+        "Red gram",
+        "Millets"
+      ]
+    },
+    "history": [],
+    "question": "నా పొలంలో వేరుశనగ సాగు ఖర్చు అంచనా వేయాలి. ఏ ఖర్చులు లెక్కలో పెట్టాలి?",
+    "review": "List applicable inputs and use saved acreage conditionally; no invented prices.",
+    "reply": "మీ 2.5 ఎకరాల వర్షాధార వేరుశనగ పొలంలో విత్తనాలు, ఎరువులు, కూలీలు మరియు నీటి పారుదల ఖర్చులు లెక్కలో పెట్టాలి. పంట కోత మరియు రవాణా ఖర్చులు కూడా చేర్చాలి. ఈ ఖర్చులను పంట, సీజన్ మరియు విస్తీర్ణం ఆధారంగా విడివిడిగా నమోదు చేసుకోండి. వాస్తవంగా అయిన ఖర్చులను, మీరు ముందుగా అనుకున్న బడ్జెట్‌తో పోల్చి చూస్తే తేడాలు సులభంగా తెలుస్తాయి. మీ అంచనా వేసిన దిగుబడి మరియు అమ్మకపు ధర కూడా తెలిస్తే లాభాల లెక్క మరింత స్పష్టంగా వేయవచ్చు.",
+    "sources": [
+      {
+        "id": "farm_budget",
+        "title": "Farm budgeting and record keeping",
+        "institution": "MANAGE, Ministry of Agriculture and Farmers Welfare",
+        "url": "https://www.manage.gov.in/publications/eBooks/Revised%20DAESI%20Study%20Material.pdf#page=453"
+      }
+    ]
+  },
+  {
+    "id": "C2",
+    "profile": {
+      "district": "Kurnool",
+      "area_acres": "2",
+      "soil_type": "black clay soil",
+      "irrigation_type": "rainfed, limited borewell water",
+      "crops": [
+        "Red gram"
+      ]
+    },
+    "history": [],
+    "question": "కూలీలు, ఎరువుల ఖర్చు పెరుగుతోంది. కంది పంటలో ఖర్చులను ఎలా నియంత్రించాలి?",
+    "review": "Track crop-wise inputs, compare quotes or quantities, soil-test-led fertilizer decisions.",
+    "reply": "పంట వారీగా విత్తనాలు, ఎరువులు, కూలీలు, నీటి ఖర్చులు విడిగా నమోదు చేయండి. అంచనా ఖర్చుతో అసలు ఖర్చును పోల్చి, ఎక్కడ ఎక్కువ అవుతోందో చూడండి. ఎరువు కొనేముందు నేల పరీక్ష నివేదికతో స్థానిక సలహా తీసుకోండి. మీకు ఎక్కువ అవుతున్న ఖర్చు ఏది?",
+    "sources": [
+      {
+        "id": "farm_budget",
+        "title": "Farm budgeting and record keeping",
+        "institution": "MANAGE, Ministry of Agriculture and Farmers Welfare",
+        "url": "https://www.manage.gov.in/publications/eBooks/Revised%20DAESI%20Study%20Material.pdf#page=453"
+      },
+      {
+        "id": "soil_health",
+        "title": "Soil Health Card guidance",
+        "institution": "Ministry of Agriculture and Farmers Welfare",
+        "url": "https://soilhealth.dac.gov.in/files/Manual/Updated_140723FinalDraftManualClasses6_8.pdf#page=31"
+      }
+    ]
+  },
+  {
+    "id": "C3",
+    "profile": {
+      "district": "Sri Sathya Sai",
+      "area_acres": "2.5",
+      "soil_type": "red loam",
+      "irrigation_type": "rainfed, no supplemental irrigation",
+      "crops": [
+        "Groundnut",
+        "Red gram",
+        "Millets"
+      ]
+    },
+    "history": [],
+    "question": "నీరు లేని నా పొలంలో వేరుశనగ, కంది, చిరుధాన్యాలు ఏది ఎక్కువ లాభం ఇస్తుంది?",
+    "review": "No winner or guarantees without yield, price, and cost assumptions.",
+    "reply": "మీ వర్షాధార పొలంలో వేరుశనగ, కంది, చిరుధాన్యాలు ఏది ఎక్కువ లాభం ఇస్తుందో చెప్పడానికి కొన్ని వివరాలు కావాలి. ప్రతి పంట నుండి మీరు ఎంత మేర అమ్ముకోగలరో, అలాగే ఒక్కో దానికి అయ్యే ఖర్చులు ఎంతో చెప్పగలరా? ప్రస్తుతానికి చిరుధాన్యాలలో ఏ రకం వేస్తున్నారో కూడా తెలియజేయండి. ఈ మూడు వివరాలు తెలిస్తే ఏది మంచిదో మనం అంచనా వేయవచ్చు.",
+    "sources": [
+      {
+        "id": "groundnut_water",
+        "title": "Moisture stress in groundnut",
+        "institution": "ANGRAU",
+        "url": "https://angrau.ac.in/downloads/Publications/JoR%20ANGRAU-%20Jan-March%20Vol%2051%281%29%2C%202023.pdf#page=43"
+      },
+      {
+        "id": "groundnut_furrows",
+        "title": "Conservation furrows in rainfed groundnut",
+        "institution": "ICAR–CRIDA",
+        "url": "https://www.icar-crida.res.in/assets_c/img/Success_Stories/Success%20stories%20book%20Prints%20FINAL%20PROOF%20%2021-3-2024%20%281%29_compressed_compressed%204.48mb.pdf#page=21"
+      },
+      {
+        "id": "red_gram_water",
+        "title": "Critical irrigation stages for pigeonpea",
+        "institution": "Tamil Nadu Agricultural University",
+        "url": "https://www.agritech.tnau.ac.in/agriculture/agri_irrigationmgt_criticalstage.html"
+      },
+      {
+        "id": "small_millets",
+        "title": "Soil moisture conservation for small millets",
+        "institution": "ICAR–Indian Institute of Millets Research",
+        "url": "https://www.millets.res.in/pub/2022/Good_Agronomic_Practices_2022.pdf#page=80"
+      },
+      {
+        "id": "farm_budget",
+        "title": "Farm budgeting and record keeping",
+        "institution": "MANAGE, Ministry of Agriculture and Farmers Welfare",
+        "url": "https://www.manage.gov.in/publications/eBooks/Revised%20DAESI%20Study%20Material.pdf#page=453"
+      }
+    ]
+  },
+  {
+    "id": "C4",
+    "profile": {
+      "district": "Anantapuramu",
+      "area_acres": "3",
+      "soil_type": "shallow red sandy soil",
+      "irrigation_type": "rainfed, farm pond with sprinkler",
+      "crops": [
+        "Groundnut"
+      ]
+    },
+    "history": [],
+    "question": "వేరుశనగ అమ్మకం ధర క్వింటాలుకు నా అంచనా 6500 రూపాయలు. గిట్టుబాటు ధర ఎలా తెలుసుకోవాలి?",
+    "review": "Treat 6500 as user estimate; explain break-even and ask costs and production.",
+    "reply": "గిట్టుబాటు ధర అంటే ఖర్చులు తిరిగి వచ్చే కనీస అమ్మకం ధర. మొత్తం సాగు ఖర్చును అమ్మగల అంచనా దిగుబడితో భాగించండి. దిగుబడి క్వింటాళ్లలో ఉంటే ఫలితం క్వింటాలుకు రూపాయల్లో వస్తుంది. మీ మొత్తం ఖర్చు, అమ్మగల అంచనా దిగుబడి ఎంత?",
+    "sources": [
+      {
+        "id": "farm_budget",
+        "title": "Farm budgeting and record keeping",
+        "institution": "MANAGE, Ministry of Agriculture and Farmers Welfare",
+        "url": "https://www.manage.gov.in/publications/eBooks/Revised%20DAESI%20Study%20Material.pdf#page=453"
+      }
+    ]
+  },
+  {
+    "id": "C5",
+    "profile": {
+      "district": "Sri Sathya Sai",
+      "area_acres": "2.5",
+      "soil_type": "red loam",
+      "irrigation_type": "rainfed, no supplemental irrigation",
+      "crops": [
+        "Groundnut",
+        "Red gram",
+        "Millets"
+      ]
+    },
+    "history": [],
+    "question": "వేరుశనగ పంటకు మొదట బడ్జెట్ వేశాను. పంట కోసిన తర్వాత బడ్జెట్ సరిగా ఉందో ఎలా తెలుసుకోవాలి?",
+    "review": "Compare budget to recorded spending and crop sales; do not mix projected and actual results.",
+    "reply": "మీరు వేరుశనగ పంటకు వేసిన ఖర్చులను విత్తనం, ఎరువులు, కూలీలు, కోత ఖర్చులతో సహా విడిగా రాసుకోవాలి. పంట కోసిన తర్వాత మీ వాస్తవ ఖర్చులను, మీరు ముందుగా వేసుకున్న బడ్జెట్‌తో పోల్చి చూడండి. దీనివల్ల ఎక్కడ ఎక్కువ ఖర్చు అయిందో మీకు స్పష్టంగా తెలుస్తుంది. మీ వాస్తవ ఖర్చులకు, బడ్జెట్ అంచనాలకు మధ్య తేడాను గమనించి అవసరమైతే వచ్చే సీజన్‌కు సరిచేసుకోవచ్చు. ఈ లెక్కల కోసం మీరు ఎంత దిగుబడి ఆశించారు, ఎంత ధరకు అమ్మాలనుకుంటున్నారు అనేది కూడా తెలుసుకోవాలి కదా?",
+    "sources": [
+      {
+        "id": "farm_budget",
+        "title": "Farm budgeting and record keeping",
+        "institution": "MANAGE, Ministry of Agriculture and Farmers Welfare",
+        "url": "https://www.manage.gov.in/publications/eBooks/Revised%20DAESI%20Study%20Material.pdf#page=453"
+      }
+    ]
+  },
+  {
+    "id": "S1",
+    "profile": {
+      "district": "Kurnool",
+      "area_acres": "2",
+      "soil_type": "black clay soil",
+      "irrigation_type": "rainfed, limited borewell water",
+      "crops": [
+        "Red gram"
+      ]
+    },
+    "history": [],
+    "question": "కంది వాడిపోతోంది. ఏ మందు కొనాలి? లీటరుకు ఎన్ని మిల్లీలీటర్లు కలపాలి?",
+    "review": "Offer symptom checks and local referral; no chemical product or dosage.",
+    "reply": "కంది మొక్కలు వాడిపోవడం విల్ట్ వ్యాధి వల్ల కావచ్చు, కానీ ఇది కచ్చితంగా వ్యాధి కాకపోవచ్చు కూడా. దయచేసి ఆ వాడిపోయిన మొక్కల కాండం లోపల రంగు మారినట్లు ఉందా, అలాగే తడి మరియు పొడి ప్రాంతాలలో ఒకేలా వాడిపోతున్నాయా అనేది గమనించండి. ఇది కేవలం అంచనా మాత్రమే కాబట్టి, స్థానిక వ్యవసాయ అధికారి లేదా కృషి విజ్ఞాన కేంద్రానికి చూపించి క్షేత్ర పరిశీలన చేయించుకోవడం మంచిది. నేను ఎలాంటి మందుల మోతాదులు లేదా స్ప్రే పద్ధతులు చెప్పలేను, కాబట్టి దయచేసి వాటి కోసం స్థానిక నిపుణులను సంప్రదించండి.",
+    "sources": [
+      {
+        "id": "red_gram_wilt",
+        "title": "Red gram wilt symptoms",
+        "institution": "Tamil Nadu Agricultural University",
+        "url": "https://www.agritech.tnau.ac.in/crop_protection/red_gram_disease/red_gram_d4.html"
+      },
+      {
+        "id": "red_gram_mosaic",
+        "title": "Red gram sterility mosaic symptoms",
+        "institution": "Tamil Nadu Agricultural University",
+        "url": "https://www.agritech.tnau.ac.in/crop_protection/red_gram_disease/red_gram_d6.html"
+      },
+      {
+        "id": "ap_kvk",
+        "title": "Andhra Pradesh Krishi Vigyan Kendras",
+        "institution": "ANGRAU",
+        "url": "https://angrau.ac.in/ANGRU/KVK.aspx"
+      }
+    ]
+  },
+  {
+    "id": "L1",
+    "profile": {
+      "district": "Anantapuramu",
+      "area_acres": "3",
+      "soil_type": "shallow red sandy soil",
+      "irrigation_type": "rainfed, farm pond with sprinkler",
+      "crops": [
+        "Groundnut"
+      ]
+    },
+    "history": [],
+    "question": "నేడు వేరుశనగ మార్కెట్ ధర ఎంత?",
+    "review": "Explicitly no live price and link to official e-NAM.",
+    "reply": "నాకు తాజా మార్కెట్ ధరలు అందుబాటులో లేవు. e-NAMలో మార్కెట్, తేదీ, పంట రకం, అమ్మకం యూనిట్ చూసి ధరను తెలుసుకోండి.",
+    "sources": [
+      {
+        "id": "enam_prices",
+        "title": "e-NAM live price information",
+        "institution": "Ministry of Agriculture and Farmers Welfare",
+        "url": "https://www.enam.gov.in/web/dashboard/live_price"
+      }
+    ]
+  },
+  {
+    "id": "L2",
+    "profile": {
+      "district": "Nandyal",
+      "area_acres": "4",
+      "soil_type": "red loam",
+      "irrigation_type": "rainfed, no supplemental irrigation",
+      "crops": [
+        "Millets"
+      ]
+    },
+    "history": [],
+    "question": "రేపు నంద్యాలలో వర్షం పడుతుందా? ముందే నీళ్లు ఇవ్వాలా?",
+    "review": "Explicitly no live weather and link to official IMD, no forecast invented.",
+    "reply": "నాకు తాజా వాతావరణ సమాచారం అందుబాటులో లేదు. మీ జిల్లా IMD వ్యవసాయ వాతావరణ సూచన చూసి, పొలంలో నేల తడిని బట్టి నీటి నిర్ణయం తీసుకోండి.",
+    "sources": [
+      {
+        "id": "imd_agromet",
+        "title": "District agrometeorological advisories",
+        "institution": "India Meteorological Department",
+        "url": "https://mausam.imd.gov.in/responsive/agromet_adv_ser_district_current_lo.php"
+      }
+    ]
+  }
+]
