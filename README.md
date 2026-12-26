@@ -10,6 +10,16 @@ RaithuVoice is a Telugu-first voice assistant and farm profitability tool for fa
 - Compares crop profitability from farmer-entered costs, yields, and prices using deterministic Python calculations.
 - Uses saved farm details and a curated set of official notes to tailor agricultural guidance in Telugu or English, with optional spoken replies. The assistant can discuss seeds, soil, irrigation, crop stages, pests, harvest, and storage for groundnut, red gram, and millets. It refers serious symptoms and chemical-use decisions to local agricultural experts.
 
+## Android preview
+
+Scan the QR code with your Android phone to open the GitHub downloads page. Open the latest **Android preview** release and download `raithuvoice-preview.apk`. The preview uses test signing and has a separate app identifier. [Open downloads](https://github.com/Chakradhara-02/RaithuVoice/releases)
+
+<img src="docs/android-download-qr.png" width="192" alt="QR code for RaithuVoice Android downloads">
+
+Open the app and enter the HTTPS address of your deployed RaithuVoice website. In the web app, open **Farm profile → Link the mobile app** and enter the generated code on the phone. The installed app needs a running HTTPS backend for farm records and voice features.
+
+The [Android preview workflow](.github/workflows/android-preview.yml) publishes a signed test APK and a direct-download QR code when an `android-preview-*` tag is pushed. A manual workflow run creates a test artifact without publishing a release.
+
 ## Architecture
 
 - `frontend/` contains the Next.js web app with a same-origin API proxy.

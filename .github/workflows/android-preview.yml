@@ -1,0 +1,81 @@
+name: Android preview
+
+on:
+  push:
+    tags:
+      - 'android-preview-*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      RAITHUVOICE_ANDROID_PREVIEW: '1'
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Install Android SDK components
+        run: sdkmanager 'platforms;android-37' 'build-tools;37.0.0' 'ndk;27.1.12297006'
+      - run: npx expo prebuild --platform android --no-install
+      - name: Build the installable preview
+        run: |
+          sed -i 's/^networkTimeout=.*/networkTimeout=120000/' android/gradle/wrapper/gradle-wrapper.properties
+          cd android
+          ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 --no-daemon --console=plain
+      - name: Check the APK signature
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          tools=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$tools" verify "$APK"
+          cp "$APK" raithuvoice-preview.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: raithuvoice-preview
+          path: mobile/raithuvoice-preview.apk
+          if-no-files-found: error
+
+  publish:
+    if: ${{ startsWith(github.ref, 'refs/tags/android-preview-') }}
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: raithuvoice-preview
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Create the download QR code
+        run: |
+          url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/raithuvoice-preview.apk"
+          npx --yes --package=qrcode@1.5.4 qrcode -t png -o download-qr.png -w 640 "$url"
+      - name: Publish the Android prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" raithuvoice-preview.apk download-qr.png \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease \
+            --title "RaithuVoice Android preview ($GITHUB_REF_NAME)" \
+            --notes "Install raithuvoice-preview.apk on Android. The QR code links to the same file. Open the app and enter the HTTPS RaithuVoice website address before pairing. This build uses a separate preview package and test signing."
