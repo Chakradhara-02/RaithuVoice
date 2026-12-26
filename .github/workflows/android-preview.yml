@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     defaults:
       run:
@@ -35,7 +35,10 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - name: Install Android SDK components
-        run: sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0' 'ndk;27.1.12297006'
+        run: |
+          sdkmanager=$(find "$ANDROID_HOME/cmdline-tools" -path '*/bin/sdkmanager' | sort -V | tail -1)
+          test -x "$sdkmanager"
+          "$sdkmanager" 'platforms;android-37.0' 'build-tools;37.0.0' 'ndk;27.1.12297006'
       - run: npx expo prebuild --platform android --no-install
       - name: Build the installable preview
         run: |
@@ -57,7 +60,7 @@ jobs:
   publish:
     if: ${{ startsWith(github.ref, 'refs/tags/android-preview-') }}
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
