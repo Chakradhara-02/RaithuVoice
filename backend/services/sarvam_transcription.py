@@ -87,15 +87,15 @@ def validate_audio(file: BinaryIO, size: int, raw_pcm: bool) -> str:
 
 
 def transcribe_audio(
-    file: BinaryIO, size: int, input_audio_codec: str | None
+    file: BinaryIO, size: int, input_audio_codec: str | None, *, multilingual: bool = False
 ) -> TranscriptionResponse:
     extension = validate_audio(file, size, raw_pcm=input_audio_codec == PCM_CODEC)
     options = {"input_audio_codec": PCM_CODEC} if input_audio_codec == PCM_CODEC else {}
     result = get_client().speech_to_text.transcribe(
         file=(f"recording.{extension}", file, "application/octet-stream"),
         model="saaras:v4",
-        language_code="te-IN",
-        mode="transcribe",
+        language_code="unknown" if multilingual else "te-IN",
+        mode="codemix" if multilingual else "transcribe",
         request_options={"max_retries": 0},
         **options,
     )

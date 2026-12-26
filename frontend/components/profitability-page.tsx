@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { webApi } from "../../shared/api";
 import type { FormEvent } from "react";
 import { Calculator, ChartNoAxesCombined, Sprout } from "lucide-react";
 import { Heading, read } from "./farm-pages";
@@ -159,12 +160,12 @@ export function Profitability() {
     setError("");
     setAnnouncement("");
     try {
-      const response = await fetch("/api/profitability/compare", {
+      const response = await webApi.fetchRaw("/profitability/compare", {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input),
       });
       const payload = await response.json().catch(() => null);
       if (!response.ok) {
-        const details = Array.isArray(payload?.detail) ? payload.detail : [];
+        const details = Array.isArray(payload?.error?.detail) ? payload.error.detail : [];
         const first = details[0];
         if (first) {
           const index = first.loc?.[1] === "crops" && typeof first.loc[2] === "number" ? first.loc[2] : null;
@@ -190,7 +191,7 @@ export function Profitability() {
   }
 
   return <>
-    <Heading title={t("Crop profitability", "పంట లాభాలు")} subtitle={t("Compare groundnut, red gram and millets for the same farm area.", "ఒకే పొలం విస్తీర్ణానికి వేరుశనగ, కంది, చిరుధాన్యాలను పోల్చండి.")} />
+    <header className="page-heading"><h2 className="subpage-heading">{t("Crop profitability", "పంట లాభాలు")}</h2><p>{t("Compare groundnut, red gram and millets for the same farm area.", "ఒకే పొలం విస్తీర్ణానికి వేరుశనగ, కంది, చిరుధాన్యాలను పోల్చండి.")}</p></header>
     <p className="estimate-disclaimer">{t("All figures are estimates from your inputs. No live market prices are shown.", "అన్ని లెక్కలు మీరు ఇచ్చిన వివరాల ఆధారంగా అంచనాలు. ప్రస్తుత మార్కెట్ ధరలు చూపించబడవు.")}</p>
     <AssumptionsForm key={JSON.stringify(saved?.input)} previous={saved?.input} pending={pending} onChange={() => { setDirty(true); setAnnouncement(""); }} onSubmit={(input) => void submit(input)} />
     {error && <p className="farm-error" role="alert">{error}</p>}

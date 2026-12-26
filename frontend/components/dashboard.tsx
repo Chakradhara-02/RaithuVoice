@@ -1,15 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, ChartNoAxesCombined, History, Mic, Plus, Sprout, Wallet } from "lucide-react";
+import { ArrowRight, ChartNoAxesCombined, History, Mic, Plus, ReceiptIndianRupee, Sprout, Wallet } from "lucide-react";
 import { useLanguage, useStored } from "./workspace";
 import { comparisonKey, rupees } from "./crop-estimates";
 import type { SavedComparison } from "./crop-estimates";
 import { formatPaise, useFarmData } from "./farm-data";
+import { useStatement } from "./finance-pages";
 
 export function Dashboard() {
   const { t, locale } = useLanguage();
   const { data, error, refresh } = useFarmData();
+  const statement = useStatement();
   const profile = data?.profile;
   const [comparison] = useStored<SavedComparison | null>(comparisonKey, null);
   const profit = comparison?.result.highest_profit_rupees ?? null;
@@ -25,20 +27,22 @@ export function Dashboard() {
       <div className="hero-content">
         <div className="hero-tag"><Mic size={15} />{t("TELUGU VOICE ASSISTANT", "తెలుగు వాయిస్ సహాయకుడు")}</div>
         <h2 id="hero-title">{t("What’s on your mind?", "మీ ప్రశ్న ఏమిటి?")}</h2>
-        <p>{t("Ask about crops, farm costs, or profit. Speak in Telugu and hear the reply in Telugu.", "పంటలు, ఖర్చులు, లాభాల గురించి తెలుగులో అడగండి. సమాధానాన్ని తెలుగులోనే వినండి.")}</p>
+        <p>{t("Ask about crops, record an expense, or check your totals. Speak in Telugu or English.", "పంటల గురించి అడగండి, ఖర్చు నమోదు చేయండి లేదా లెక్కలు చూడండి. తెలుగులో లేదా ఇంగ్లీషులో మాట్లాడండి.")}</p>
         <Link className="hero-button" href="/voice"><Mic size={22} />{t("Ask RaithuVoice", "రైతువాయిస్‌ని అడగండి")}<ArrowRight size={18} /></Link>
       </div>
     </section>
     <div className="section-heading"><h2>{t("Farm overview", "పొలం లెక్కలు")}</h2></div>
     {error && <p className="farm-error" role="alert">{t("Farm records could not load.", "పొలం వివరాలు లోడ్ కాలేదు.")} <button type="button" onClick={() => void refresh()}>{t("Retry", "మళ్లీ ప్రయత్నించండి")}</button></p>}
-    <section className="stats-grid" aria-label={t("Farm overview", "పొలం లెక్కలు")}>
+    <section className="metric-grid" aria-label={t("Farm overview", "పొలం లెక్కలు")}>
       <Link className="card stat" href="/expenses"><span className="tile-icon earth"><Wallet size={21} /></span><div><span>{t("Total expenses", "మొత్తం ఖర్చులు")}</span><strong>{data ? formatPaise(data.summary.total_paise) : "—"}</strong><small>{t("All recorded expenses", "నమోదు చేసిన ఖర్చులు")}</small></div><ArrowRight className="stat-arrow" size={18} /></Link>
+      <Link className="card stat" href="/income"><span className="tile-icon sage"><ReceiptIndianRupee size={21} /></span><div><span>{t("Income received", "అందిన ఆదాయం")}</span><strong>{statement.data ? formatPaise(statement.data.totals.income_paise) : "—"}</strong><small>{statement.error ? t("Totals unavailable", "మొత్తాలు అందుబాటులో లేవు") : t("Actual payments received", "అందిన చెల్లింపులు")}</small></div><ArrowRight className="stat-arrow" size={18} /></Link>
       <Link className="card stat" href="/profitability"><span className="tile-icon sage"><ChartNoAxesCombined size={21} /></span><div><span>{t("Estimated profit or loss", "అంచనా లాభం లేదా నష్టం")}</span><strong>{profit === null ? "—" : rupees(profit)}</strong><small>{profit === null ? t("Add a crop estimate", "పంట అంచనాను జోడించండి") : t("Highest result from your last comparison", "చివరి పోలికలో అత్యధిక అంచనా")}</small></div><ArrowRight className="stat-arrow" size={18} /></Link>
     </section>
     <div className="dashboard-bottom">
       <section><div className="section-heading"><h2>{t("Quick actions", "త్వరిత చర్యలు")}</h2></div>
         <div className="card action-list">
           <Link href="/expenses"><span className="tile-icon earth"><Plus size={18} /></span><strong>{t("Add an expense", "ఖర్చు జోడించండి")}</strong><ArrowRight size={17} /></Link>
+          <Link href="/income"><span className="tile-icon sand"><ReceiptIndianRupee size={18} /></span><strong>{t("Record a sale", "అమ్మకం నమోదు చేయండి")}</strong><ArrowRight size={17} /></Link>
           <Link href="/profitability"><span className="tile-icon sage"><ChartNoAxesCombined size={18} /></span><strong>{t("Compare crops", "పంటలను పోల్చండి")}</strong><ArrowRight size={17} /></Link>
           <Link href="/profile"><span className="tile-icon sand"><Sprout size={18} /></span><strong>{t("Update farm profile", "పొలం వివరాలు మార్చండి")}</strong><ArrowRight size={17} /></Link>
         </div>

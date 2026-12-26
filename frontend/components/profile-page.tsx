@@ -1,16 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Save, Sprout } from "lucide-react";
+import { MobilePairing } from "./mobile-pairing";
 import { Heading, read } from "./farm-pages";
-import { useFarmData } from "./farm-data";
+import { openSession, useFarmData } from "./farm-data";
 import { useLanguage, useStored } from "./workspace";
+
+import { jsonRequest, webApi } from "../../shared/api";
 
 const legacyDefault = { name: "", district: "", acres: "", crop: "" };
 
 export function FarmProfile() {
-  const { t } = useLanguage();
+  const { t, locale, setLocale } = useLanguage();
   const { data, error, refresh, mutate } = useFarmData();
   const [legacy] = useStored("rv-profile", legacyDefault);
   const [notice, setNotice] = useState("");
@@ -40,7 +43,7 @@ export function FarmProfile() {
   }
 
   return <>
-    <Heading title={t("Farm profile", "పొలం వివరాలు")} subtitle={t("Manage the farm details used by your dashboard.", "డ్యాష్‌బోర్డ్‌లో చూపించే పొలం వివరాలను నిర్వహించండి.")} />
+    <Heading title={t("Farmer profile & settings", "రైతు వివరాలు, సెట్టింగ్‌లు")} subtitle={t("Manage the farm details used by your dashboard.", "డ్యాష్‌బోర్డ్‌లో చూపించే పొలం వివరాలను నిర్వహించండి.")} />
     {error && <p className="farm-error" role="alert">{t("Could not load farm records.", "పొలం వివరాలు లోడ్ కాలేదు.")} <button type="button" onClick={() => void refresh()}>{t("Retry", "మళ్లీ ప్రయత్నించండి")}</button></p>}
     {!data && !error && <p role="status">{t("Loading farm profile…", "పొలం వివరాలు లోడ్ అవుతున్నాయి…")}</p>}
     {data && <section className="card form-card profile-card">
@@ -60,6 +63,60 @@ export function FarmProfile() {
       {!!failure && <p className="farm-error" role="alert">{failure}</p>}
       <p className="form-notice" role="status">{notice}</p>
     </section>}
-    <p className="storage-note">{t("Saved on the server. This private workspace is linked to this browser. Cross-device sign-in is unavailable.", "వివరాలు సర్వర్‌లో సేవ్ అవుతాయి. ఈ బ్రౌజర్‌కు మాత్రమే ఈ పొలం అనుసంధానమై ఉంటుంది.")}</p>
+    {data && <AiAccess />}
+    {data && <MobilePairing />}
+    <section className="card form-card profile-card mt-4">
+      <h2>{t("Interface language", "యాప్ భాష")}</h2>
+      <div className="segment-bar mt-3">
+        <button className="secondary" type="button" lang="te" aria-pressed={locale === "te"} onClick={() => setLocale("te")}>తెలుగు</button>
+        <button className="secondary" type="button" lang="en" aria-pressed={locale === "en"} onClick={() => setLocale("en")}>English</button>
+      </div>
+    </section>
   </>;
+}
+
+function AiAccess() {
+  const { t } = useLanguage();
+  const [enabled, setEnabled] = useState<boolean>();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function refresh() {
+    setError("");
+    try {
+      await openSession();
+      setEnabled((await webApi.request<{ enabled: boolean }>("/farm/ai-access")).enabled);
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Could not check AI access.");
+    }
+  }
+
+  useEffect(() => { void refresh(); }, []);
+
+  async function activate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const code = read(new FormData(form), "code");
+    form.reset();
+    setError("");
+    setBusy(true);
+    try {
+      await webApi.request("/farm/ai-access", jsonRequest("POST", { code }));
+      setEnabled(true);
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Could not enable AI access.");
+    } finally { setBusy(false); }
+  }
+
+  return <section className="card form-card profile-card mt-4">
+    <h2>{t("AI access", "ఏఐ యాక్సెస్")}</h2>
+    {enabled === true && <p role="status">{t("AI is available on this farm and its paired devices.", "ఈ పొలానికి, జత చేసిన పరికరాలకు ఏఐ అందుబాటులో ఉంది.")}</p>}
+    {enabled === false && <form className="field-grid" onSubmit={activate}>
+      <p>{t("Ask your RaithuVoice administrator for a farm AI access code.", "ఏఐ యాక్సెస్ కోడ్ కోసం రైతువాయిస్ నిర్వాహకుడిని అడగండి.")}</p>
+      <label>{t("AI access code", "ఏఐ యాక్సెస్ కోడ్")}<input name="code" type="password" autoComplete="off" minLength={24} maxLength={128} required /></label>
+      <button type="submit" className="primary" disabled={busy}>{busy ? t("Checking…", "తనిఖీ చేస్తున్నాం…") : t("Enable AI", "ఏఐ ప్రారంభించండి")}</button>
+    </form>}
+    {enabled === undefined && (error ? <button className="secondary" type="button" onClick={() => void refresh()}>{t("Retry", "మళ్లీ ప్రయత్నించండి")}</button> : <p role="status">{t("Checking access…", "యాక్సెస్ తనిఖీ చేస్తున్నాం…")}</p>)}
+    {error && <p className="farm-error" role="alert">{error}</p>}
+  </section>;
 }

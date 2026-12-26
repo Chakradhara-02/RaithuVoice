@@ -1,9 +1,11 @@
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
+import sqlite3
 
 import httpx
 from fastapi import APIRouter, HTTPException
 from sarvamai.core.api_error import ApiError
 
+from backend.database import connect
 from backend.models.chat import ChatRequest, ChatResponse
 from backend.models.agriculture import AgriculturalAdvice
 from backend.routes.transcription import router as transcription_router
@@ -20,6 +22,16 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
+@router.get("/readiness")
+def readiness() -> dict[str, str]:
+    try:
+        with closing(connect()) as db:
+            db.execute("SELECT owner FROM workspaces LIMIT 1").fetchone()
+    except sqlite3.Error:
+        raise HTTPException(503, "Database is unavailable.") from None
+    return {"status": "ready"}
+
+
 @router.post("/chat")
 def chat(request: ChatRequest) -> ChatResponse:
     return ChatResponse(reply=chat_reply(request.message))
@@ -30,9 +42,9 @@ def chat_reply(message: str) -> str:
         return generate_reply(message)
 
 
-def farm_advice(message: str, profile: dict | None, context: list[str]) -> AgriculturalAdvice:
+def farm_advice(message: str, profile: dict | None, context: list[str], language: str = "te-IN") -> AgriculturalAdvice:
     with chat_errors():
-        return generate_advice(message, profile, context)
+        return generate_advice(message, profile, context, language)
 
 
 @contextmanager

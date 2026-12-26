@@ -14,9 +14,9 @@ from backend.services.sarvam_speech import InvalidSpeechAudio, synthesize_wav
 router = APIRouter()
 
 
-def speech_audio(text: str) -> bytes:
+def speech_audio(text: str, language: str = "te-IN") -> bytes:
     try:
-        return synthesize_wav(text)
+        return synthesize_wav(text, language) if language != "te-IN" else synthesize_wav(text)
     except SarvamNotConfigured:
         raise HTTPException(503, "Speech synthesis is unavailable. Set SARVAM_API_KEY on the server.") from None
     except httpx.TimeoutException:

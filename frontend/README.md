@@ -24,7 +24,7 @@ See the [submission audit](../docs/submission-audit.md) for browser checks, secu
 
 Farm profiles, seasons, and expenses are stored in SQLite at `data/raithuvoice.sqlite3`. FastAPI uses a browser session cookie to scope all records. Back up the database and retain the browser cookie to keep access. To use a different file, set `RAITHUVOICE_DB_PATH`. Set `FARM_SECURE_COOKIE=1` when serving behind an HTTPS reverse proxy. Deploy with writable persistent storage for the database.
 
-Save a farm profile and add a crop season before entering an expense. The dashboard shows the SQLite expense total. Crop comparison inputs and interface language remain in this browser. Account sync and live market prices are unavailable.
+Save a farm profile and add a crop season before entering an expense. The dashboard shows the SQLite expense total. The **Link the mobile app** section on the farm profile pairs Expo with the current workspace. Crop comparison inputs and the web interface language remain in this browser. Live market prices are unavailable.
 
 Run the isolated SQLite tests from the root with `python -m unittest discover -s tests -v`.
 

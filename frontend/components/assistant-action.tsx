@@ -2,69 +2,66 @@
 
 import Link from "next/link";
 import { Check, ClipboardCheck, X } from "lucide-react";
-import type { Category, Profile } from "./farm-data";
-import { categoryNames } from "./farm-data";
+import { useState } from "react";
+import { categories, categoryNames, formatPaise, rupeePattern } from "../../shared/farm";
+import type { Category, ExpenseInput } from "../../shared/farm";
+import { bilingualExpense, exactPaise } from "../../shared/expense-notebook";
+import { draftExpenses, proposalDetails } from "../../shared/assistant";
+import type { ActionState, AssistantAnswer, Decision, Preview } from "../../shared/assistant";
+import { useFarmData } from "./farm-data";
 import { cropNames, decimalLabel, rupees } from "./crop-estimates";
 import type { Comparison } from "./crop-estimates";
 import { useLanguage } from "./workspace";
 
-export type ProposedAction =
-  | { action: "add_expense"; crop: string; season: string; expense: {
-    category: Category; amount_rupees: string; description: string; spent_on: string;
-  } }
-  | { action: "update_farm"; previous: Profile | null; updated: Profile };
-export type Preview = { id: string; proposal: ProposedAction };
-export type Decision = "confirm" | "cancel";
-export type ActionState = "pending" | "confirmed" | "cancelled";
-
-export type AssistantPayload = {
-  kind: "reply" | "advice" | "clarify" | "proposal" | "comparison" | "confirmed" | "cancelled";
-  reply: string;
-  transcript: string | null;
-  action: Preview | null;
-  comparison: Comparison | null;
-  next_page: "/expenses" | "/profile" | "/profitability" | null;
-  audio_base64: string | null;
-  audio_content_type: "audio/wav";
-  audio_unavailable: boolean;
-  sources?: { id: string; title: string; institution: string; url: string }[];
-};
+export type { ActionState, Decision } from "../../shared/assistant";
+export type AssistantPayload = AssistantAnswer & { comparison: Comparison | null };
 
 export function ActionCard({ preview, state, busy, onDecision }: {
-  preview: Preview; state: ActionState; busy: boolean; onDecision: (decision: Decision) => void;
+  preview: Preview; state: ActionState; busy: boolean;
+  onDecision: (decision: Decision, expenses?: ExpenseInput[]) => void;
 }) {
   const { t } = useLanguage();
-  const action = preview.proposal;
-  const isExpense = action.action === "add_expense";
-  const profileFields = [
-    ["name", t("Farmer name", "రైతు పేరు")],
-    ["district", t("District", "జిల్లా")],
-    ["area_acres", t("Area (acres)", "విస్తీర్ణం (ఎకరాలు)")],
-    ["soil_type", t("Soil type", "నేల రకం")],
-    ["irrigation_type", t("Irrigation type", "నీటిపారుదల")],
-    ["crops", t("Crops", "పంటలు")],
-  ] as const;
-  const display = (value: string | string[] | undefined) => Array.isArray(value) ? value.join(", ") : (value ?? "");
-  const details = isExpense ? [
-    { label: t("Crop", "పంట"), value: action.crop },
-    { label: t("Crop season", "పంట సీజన్"), value: action.season },
-    { label: t("Category", "వర్గం"), value: t(...categoryNames[action.expense.category]) },
-    { label: t("Amount", "మొత్తం"), value: rupees(action.expense.amount_rupees) },
-    { label: t("Description", "వివరణ"), value: action.expense.description },
-    { label: t("Date", "తేదీ"), value: action.expense.spent_on },
-  ] : profileFields.flatMap(([key, label]) => {
-    const previous = display(action.previous?.[key]);
-    const value = display(action.updated[key]);
-    return previous === value ? [] : [{ label, value: previous ? `${previous} → ${value}` : value }];
-  });
+  const { data } = useFarmData();
+  const [items, setItems] = useState(() => draftExpenses(preview.proposal));
+  const isExpense = items.length > 0;
+  const details = proposalDetails(preview.proposal, t);
+  const total = items.reduce((sum, item) => sum + exactPaise(item.amount_rupees), 0);
+
+  function change(index: number, change: Partial<ExpenseInput>) {
+    setItems((current) => current.map((item, position) => position === index ? { ...item, ...change } : item));
+  }
+
   return <section className="action-preview" aria-label={t("Proposed farm action", "ప్రతిపాదించిన పని")}>
-    <div className="panel-title"><ClipboardCheck size={21} /><h3>{isExpense ? t("Add expense", "ఖర్చు జోడించండి") : t("Update farm details", "పొలం వివరాలు మార్చండి")}</h3></div>
-    <dl>{details.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-    {state === "pending" ?
-      <div className="farm-controls">
-        <button type="button" className="primary" disabled={busy} onClick={() => onDecision("confirm")}><Check size={18} />{t("Confirm and save", "నిర్ధారించి సేవ్ చేయండి")}</button>
+    <div className="panel-title"><ClipboardCheck size={21} /><h3>{isExpense
+      ? t("Review expenses", "ఖర్చులను పరిశీలించండి") : t("Review farm action", "పొలం పనిని పరిశీలించండి")}</h3></div>
+    {details.length > 0 && <dl>{details.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
+    <form onSubmit={(event) => {
+      event.preventDefault();
+      onDecision("confirm", isExpense ? items.map(bilingualExpense) : undefined);
+    }}>
+      {isExpense && <>
+        {items.map((item, index) => <fieldset className="field-grid my-3" key={index} disabled={busy || state !== "pending"}>
+          <legend>{t("Expense", "ఖర్చు")} {index + 1}</legend>
+          <label>{t("Crop season", "పంట సీజన్")}<select value={item.season_id} onChange={(event) => change(index, { season_id: Number(event.target.value) })} required>
+            {(data?.seasons ?? []).map((season) => <option key={season.id} value={season.id}>{season.crop} · {season.name}</option>)}
+          </select></label>
+          <label>{t("Category", "వర్గం")}<select value={item.category} onChange={(event) => change(index, { category: event.target.value as Category })}>
+            {categories.map((category) => <option key={category} value={category}>{t(...categoryNames[category])}</option>)}
+          </select></label>
+          <div className="farm-grid">
+            <label>{t("Amount (₹)", "మొత్తం (₹)")}<input inputMode="decimal" pattern={rupeePattern} value={item.amount_rupees} onChange={(event) => change(index, { amount_rupees: event.target.value })} required /></label>
+            <label>{t("Date", "తేదీ")}<input type="date" value={item.spent_on} onChange={(event) => change(index, { spent_on: event.target.value })} required /></label>
+          </div>
+          <label>తెలుగు<input lang="te" maxLength={80} value={item.description_te ?? ""} onChange={(event) => change(index, { description_te: event.target.value, description: event.target.value || item.description_en || item.description })} /></label>
+          <label>English<input lang="en" maxLength={80} value={item.description_en ?? ""} onChange={(event) => change(index, { description_en: event.target.value, description: event.target.value || item.description_te || item.description })} /></label>
+        </fieldset>)}
+        <p><strong>{t("Total", "మొత్తం")} · {formatPaise(total)}</strong></p>
+      </>}
+      {state === "pending" ? <div className="farm-controls mt-3">
+        <button type="submit" className="primary" disabled={busy || (isExpense && (!data?.seasons.length || items.some((item) => !exactPaise(item.amount_rupees))))}><Check size={18} />{t("Confirm and save", "నిర్ధారించి సేవ్ చేయండి")}</button>
         <button type="button" className="secondary" disabled={busy} onClick={() => onDecision("cancel")}><X size={17} />{t("Cancel action", "పనిని రద్దు చేయండి")}</button>
-      </div> : <p className="form-notice" role="status">{state === "confirmed" ? t("Confirmed and saved", "నిర్ధారించి సేవ్ చేశాం") : t("Cancelled", "రద్దు చేశాం")}</p>}
+      </div> : <p role="status">{state === "confirmed" ? t("Confirmed and saved", "నిర్ధారించి సేవ్ చేశాం") : t("Cancelled", "రద్దు చేశాం")}</p>}
+    </form>
   </section>;
 }
 
@@ -85,7 +82,11 @@ export function NextFarmPage({ href }: { href: NonNullable<AssistantPayload["nex
   const title = {
     "/profile": t("Open farm profile", "పొలం వివరాలు తెరవండి"),
     "/expenses": t("Open farm expenses", "ఖర్చుల పేజీ తెరవండి"),
-    "/profitability": t("Open crop comparison", "పంటల పోలిక తెరవండి"),
+    "/budget": t("Open budgets", "బడ్జెట్ తెరవండి"),
+    "/reports": t("Open reports", "నివేదికలు తెరవండి"),
+    "/income": t("Open income", "ఆదాయం తెరవండి"),
+    "/inventory": t("Open inventory", "నిల్వలు తెరవండి"),
+    "/profitability": t("Open profit and loss", "లాభనష్టాలు తెరవండి"),
   };
   return <Link className="secondary inline-flex items-center mt-2" href={href}>{title[href]}</Link>;
 }

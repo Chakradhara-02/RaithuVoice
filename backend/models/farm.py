@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from enum import StrEnum
 from typing import Annotated
@@ -47,6 +47,10 @@ class Category(StrEnum):
     equipment = "equipment"
     transport = "transport"
     harvesting = "harvesting"
+    pesticides = "pesticides"
+    land_rental = "land_rental"
+    electricity = "electricity"
+    diesel = "diesel"
     other = "other"
 
 
@@ -56,6 +60,8 @@ class ExpenseInput(InputModel):
     category: Category
     amount_rupees: Rupees
     spent_on: date
+    description_te: Label | None = None
+    description_en: Label | None = None
 
     @field_validator("amount_rupees")
     @classmethod
@@ -74,6 +80,12 @@ class ExpenseRecord(BaseModel):
     spent_on: date
     crop: str
     season: str
+    farmer_id: str
+    description_te: str
+    description_en: str
+    created_at: datetime
+    creation_time_inferred: bool
+    receipt_scan_id: str | None = None
 
 
 class ExpenseTotal(BaseModel):

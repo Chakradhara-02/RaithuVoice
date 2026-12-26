@@ -25,4 +25,16 @@ __pycache__/
 /frontend/node_modules/
 /frontend/*.tsbuildinfo
 /frontend/next-env.d.ts
+/mobile/node_modules/
+/mobile/.expo/
+/mobile/dist/
 /data/
+
+/mobile/android/
+/mobile/ios/
+*.jks
+*.keystore
+*.apk
+*.aab
+*.ipa
+credentials.json

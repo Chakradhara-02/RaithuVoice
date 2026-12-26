@@ -11,11 +11,11 @@ class InvalidSpeechAudio(Exception):
     pass
 
 
-def synthesize_wav(text: str) -> bytes:
+def synthesize_wav(text: str, language: str = "te-IN") -> bytes:
     result = get_client().text_to_speech.convert(
         text=text,
-        language_code="te-IN",
-        speaker=SPEAKER,
+        language_code=language,
+        speaker="deven_en_conversation" if language == "en-IN" else SPEAKER,
         model=MODEL,
         output_audio_codec="wav",
         request_options={"max_retries": 0},

@@ -1,7 +1,12 @@
 "use client";
 
+import Link from "next/link";
+
 import { useEffect, useRef, useState } from "react";
+import type { ExpenseInput } from "../../shared/farm";
+import { apiDetail, webApi } from "../../shared/api";
 import { AudioLines, CircleAlert, CloudUpload, Headphones, LoaderCircle, Mic, Sprout, Square } from "lucide-react";
+import { VoiceFinance } from "./live-finance";
 import { ActionCard, NextFarmPage, VoiceComparison } from "./assistant-action";
 import type { ActionState, AssistantPayload, Decision } from "./assistant-action";
 import { openSession, useFarmData } from "./farm-data";
@@ -21,9 +26,7 @@ function extension(contentType: string) {
 }
 
 function errorDetail(body: unknown): string | undefined {
-  if (typeof body !== "object" || !body || !("detail" in body)) return;
-  if (typeof body.detail === "string") return body.detail;
-  if (Array.isArray(body.detail)) return body.detail[0]?.msg;
+  return apiDetail(body);
 }
 
 function requestFailure(response: Response, body: unknown, phase: "voice" | "turn" | "decision"): Failure {
@@ -53,8 +56,13 @@ export function VoiceAssistant() {
   const [seconds, setSeconds] = useState(0);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [failure, setFailure] = useState<Failure>();
+  const [narrate, setNarrate] = useState(true);
+  const [preferredLanguage, setPreferredLanguage] = useState<"" | "te-IN" | "en-IN">("");
   const [typed, setTyped] = useState("");
   const [deciding, setDeciding] = useState<string | null>(null);
+  const [speaking, setSpeaking] = useState<string | null>(null);
+  const [retryUntil, setRetryUntil] = useState(0);
+  const [retry, setRetry] = useState<{ path: "voice" | "turn"; options: RequestInit }>();
   const media = useRef<MediaRecorder | null>(null);
   const stream = useRef<MediaStream | null>(null);
   const ticker = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -87,6 +95,20 @@ export function VoiceAssistant() {
   useEffect(() => {
     if (turns.length) historyEnd.current?.scrollIntoView({ block: "nearest" });
   }, [turns.length]);
+
+  useEffect(() => {
+    if (!retryUntil) return;
+    const timer = setTimeout(() => setRetryUntil(0), Math.max(0, retryUntil - Date.now()));
+    return () => clearTimeout(timer);
+  }, [retryUntil]);
+
+  function waitOnRateLimit(response: Response) {
+    if (response.status !== 429) return;
+    const value = response.headers.get("Retry-After");
+    const seconds = value && /^\\d+$/.test(value) ? Number(value)
+      : value ? Math.max(0, Math.ceil((Date.parse(value) - Date.now()) / 1000)) : 0;
+    setRetryUntil(Date.now() + (seconds || 5) * 1000);
+  }
 
   function releaseMic() {
     if (ticker.current) clearInterval(ticker.current);
@@ -126,25 +148,32 @@ export function VoiceAssistant() {
     setPhase("sending");
     const form = new FormData();
     form.append("file", file);
+    form.append("narrate", String(narrate));
+    if (preferredLanguage) form.append("reply_language", preferredLanguage);
     form.append("context", JSON.stringify(context.current));
+    form.append("request_id", crypto.randomUUID());
     await sendTurn("voice", { body: form });
   }
 
   async function sendTurn(path: "voice" | "turn", options: RequestInit) {
+    if (currentRequest.current || retryUntil) return false;
     setFailure(undefined);
+    setRetry(undefined);
     setPhase("sending");
     const controller = new AbortController();
     currentRequest.current = controller;
     const timeout = setTimeout(() => controller.abort(), 110_000);
     try {
       await openSession();
-      const response = await fetch(`/api/farm/assistant/${path}`, {
+      const response = await webApi.fetchRaw(`/farm/assistant/${path}`, {
         method: "POST", ...options, signal: controller.signal,
       });
       const body = await response.json().catch(() => null);
       if (!mounted.current) return false;
       if (!response.ok) {
+        waitOnRateLimit(response);
         setFailure(requestFailure(response, body, path));
+        if (response.status === 429 || response.status >= 500) setRetry({ path, options });
         return false;
       }
       showAnswer(body);
@@ -153,6 +182,7 @@ export function VoiceAssistant() {
         : [];
       return true;
     } catch {
+      if (mounted.current) setRetry({ path, options });
       if (mounted.current) setFailure(controller.signal.aborted
         ? path === "voice"
           ? { en: "The request timed out. Try a shorter recording.", te: "సమయం ముగిసింది. చిన్న రికార్డింగ్‌తో ప్రయత్నించండి." }
@@ -166,21 +196,22 @@ export function VoiceAssistant() {
     }
   }
 
-  async function decide(actionId: string, decision: Decision) {
-    if (decisionRequest.current) return;
+  async function decide(actionId: string, decision: Decision, language: AssistantPayload["reply_language"], expenses?: ExpenseInput[]) {
+    if (decisionRequest.current || retryUntil) return;
     setFailure(undefined);
     setDeciding(actionId);
     const controller = new AbortController();
     decisionRequest.current = controller;
     const timeout = setTimeout(() => controller.abort(), 35_000);
     try {
-      const response = await fetch(`/api/farm/assistant/actions/${actionId}/decision`, {
+      const response = await webApi.fetchRaw(`/farm/assistant/actions/${actionId}/decision`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ decision }), signal: controller.signal,
+        body: JSON.stringify({ decision, reply_language: language, expenses }), signal: controller.signal,
       });
       const body = await response.json().catch(() => null);
       if (!mounted.current) return;
       if (!response.ok || !["confirmed", "cancelled"].includes(body?.kind)) {
+        waitOnRateLimit(response);
         setFailure(requestFailure(response, body, "decision"));
         return;
       }
@@ -262,7 +293,8 @@ export function VoiceAssistant() {
   }[phase];
 
   return <>
-    <div className="page-heading"><h1>{t("Voice assistant", "వాయిస్ సహాయకుడు")}</h1><p>{t("Ask a farming question in Telugu and listen to the reply.", "వ్యవసాయం గురించి తెలుగులో అడగండి. సమాధానాన్ని వినండి.")}</p></div>
+    <div className="page-heading"><h1>{t("Voice assistant", "వాయిస్ సహాయకుడు")}</h1><p>{t("Speak in Telugu, English, or both. Stop recording when you finish.", "తెలుగులో, ఇంగ్లీషులో లేదా రెండూ కలిపి మాట్లాడండి. పూర్తయ్యాక రికార్డింగ్ ఆపండి.")}</p></div>
+    <Link href="/crop-assessment" className="secondary inline-flex mb-4">{t("Assess crop symptoms from a photo", "ఫోటోతో పంట లక్షణాలు పరిశీలించండి")}</Link>
     <div className="voice-grid">
       <section className="voice-capture" aria-label={t("Record your question", "మీ ప్రశ్నను రికార్డ్ చేయండి")}>
         <AudioLines className="voice-mark" size={30} aria-hidden="true" />
@@ -277,7 +309,7 @@ export function VoiceAssistant() {
         <div className="record-status" role="status">{status}{phase === "recording" && <span> 00:{String(seconds).padStart(2, "0")}</span>}</div>
         <label className={`upload-control ${phase !== "idle" || deciding ? "disabled" : ""}`}>
           <CloudUpload size={17} />{t("Upload a recording", "రికార్డింగ్ అప్‌లోడ్ చేయండి")}
-          <input type="file" className="sr-only" accept="audio/*,video/webm,video/mp4,.webm,.m4a,.amr,.wma,.opus,.aiff" disabled={phase !== "idle" || !!deciding} onChange={(event) => {
+          <input type="file" className="sr-only" accept="audio/*,video/webm,video/mp4,.webm,.m4a,.amr,.wma,.opus,.aiff" disabled={phase !== "idle" || !!deciding || !!retryUntil} onChange={(event) => {
             const file = event.target.files?.[0];
             event.target.value = "";
             if (file) void submit(file);
@@ -289,22 +321,34 @@ export function VoiceAssistant() {
           if (!message || phase !== "idle" || deciding) return;
           void sendTurn("turn", {
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ message, context: context.current }),
+            body: JSON.stringify({ message, context: context.current, request_id: crypto.randomUUID(),
+              narrate, reply_language: preferredLanguage || (/[\u0c00-\u0c7f]/.test(message) ? "te-IN" : "en-IN") }),
           }).then((sent) => { if (sent && mounted.current) setTyped(""); });
         }}>
           <label htmlFor="assistant-message">{t("Or type a request", "లేదా మీ అభ్యర్థనను టైప్ చేయండి")}</label>
-          <div><input id="assistant-message" value={typed} maxLength={1200} onChange={(event) => setTyped(event.target.value)} disabled={phase !== "idle" || !!deciding} /><button className="secondary" disabled={!typed.trim() || phase !== "idle" || !!deciding}>{t("Send", "పంపండి")}</button></div>
+          <label>{t("Reply language", "సమాధాన భాష")}<select value={preferredLanguage}
+            onChange={(event) => setPreferredLanguage(event.target.value as typeof preferredLanguage)}>
+            <option value="">{t("Automatic", "భాష గుర్తింపు")}</option><option value="te-IN">తెలుగు</option><option value="en-IN">English</option>
+          </select></label>
+          <label><input type="checkbox" checked={narrate} onChange={(event) => setNarrate(event.target.checked)} />
+            {" "}{t("Include spoken replies", "సమాధానాన్ని వినిపించండి")}</label>
+          <div><input id="assistant-message" value={typed} maxLength={1200} onChange={(event) => setTyped(event.target.value)} disabled={phase !== "idle" || !!deciding || !!retryUntil} /><button className="secondary" disabled={!typed.trim() || phase !== "idle" || !!deciding || !!retryUntil}>{t("Send", "పంపండి")}</button></div>
         </form>
       </section>
       <section className="card conversation" aria-labelledby="conversation-title" aria-busy={phase === "sending"}>
-        <div className="conversation-head"><span className="tile-icon sage"><Sprout size={20} /></span><div><h2 id="conversation-title">{t("Conversation", "సంభాషణ")}</h2><small>{t("Telugu transcription and spoken replies", "తెలుగు లిప్యంతరీకరణ, వాయిస్ సమాధానాలు")}</small></div></div>
+        <div className="conversation-head"><span className="tile-icon sage"><Sprout size={20} /></span><div><h2 id="conversation-title">{t("Conversation", "సంభాషణ")}</h2><small>{t("Transcripts and spoken replies", "లిప్యంతరీకరణ, వాయిస్ సమాధానాలు")}</small></div></div>
         {failure && <div className="voice-error" role="alert"><CircleAlert size={20} /><div>{t(failure.en, failure.te)}{failure.detail && <small lang="en">{failure.detail}</small>}</div></div>}
+        {retry && <button type="button" className="secondary m-3" disabled={phase !== "idle" || !!deciding || !!retryUntil} onClick={() => void sendTurn(retry.path, retry.options)}>{t("Retry same request", "అదే అభ్యర్థనను మళ్లీ ప్రయత్నించండి")}</button>}
         {!turns.length && !failure && <div className="conversation-empty"><Headphones size={31} /><p>{t("Your question and reply will appear here.", "మీ ప్రశ్న, సమాధానం ఇక్కడ కనిపిస్తాయి.")}</p></div>}
         <div className="turns" aria-live="polite">
           {turns.map((turn) => <article className="turn" key={turn.id}>
             {turn.transcript && <div className="transcript bubble"><small>{t("Your request", "మీ అభ్యర్థన")}</small><p>{turn.transcript}</p></div>}
-            <div className="reply bubble"><small>RaithuVoice</small><p lang="te">{turn.reply}</p>
-              {turn.audio && <audio controls preload="metadata" src={turn.audio} aria-label={t("Play Telugu reply", "తెలుగు సమాధానం వినండి")} />}
+            <div className="reply bubble"><small>RaithuVoice</small><p lang={turn.reply_language?.slice(0, 2)}>{turn.reply}</p>
+              {turn.audio && <audio controls autoPlay={turn.kind === "confirmed"} preload="metadata" src={turn.audio} aria-label={t("Play spoken reply", "సమాధానం వినండి")}
+                onPlay={() => setSpeaking(turn.id)}
+                onPause={() => setSpeaking((current) => current === turn.id ? null : current)}
+                onEnded={() => setSpeaking((current) => current === turn.id ? null : current)} />}
+              {speaking === turn.id && <small role="status">{t("Speaking…", "మాట్లాడుతున్నాం…")}</small>}
               {turn.audio_unavailable && <small>{t("Audio is unavailable. The text above is the result.", "ఆడియో అందుబాటులో లేదు. ఫలితం పైన ఉంది.")}</small>}
               {turn.next_page && <NextFarmPage href={turn.next_page} />}
               {!!turn.sources?.length && <details className="advice-references">
@@ -312,7 +356,8 @@ export function VoiceAssistant() {
                 <ul>{turn.sources.map((source) => <li key={source.id}><a href={source.url} target="_blank" rel="noreferrer" lang="en">{source.institution} · {source.title}</a></li>)}</ul>
               </details>}
             </div>
-            {turn.action && <ActionCard preview={turn.action} state={turn.actionState ?? "pending"} busy={!!deciding || phase !== "idle"} onDecision={(decision) => void decide(turn.action!.id, decision)} />}
+            {turn.action && <ActionCard preview={turn.action} state={turn.actionState ?? "pending"} busy={!!deciding || phase !== "idle" || !!retryUntil} onDecision={(decision, expenses) => void decide(turn.action!.id, decision, preferredLanguage || turn.reply_language, expenses)} />}
+            {turn.financial && <VoiceFinance result={turn.financial} />}
             {turn.comparison && <VoiceComparison comparison={turn.comparison} />}
           </article>)}
           <div ref={historyEnd} />

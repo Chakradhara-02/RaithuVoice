@@ -1,7 +1,11 @@
 "use client";
 
+import { bilingualExpense, categoryTitle, displays, expenseNotebook, expenseTitle, periods, todayInIndia } from "../../shared/expense-notebook";
+import type { Display, Period } from "../../shared/expense-notebook";
+import { rupeePattern } from "../../shared/farm";
+
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Pencil, Plus, Save, Sprout, Trash2, Wallet } from "lucide-react";
 import { Heading, read } from "./farm-pages";
@@ -13,8 +17,9 @@ type LegacyExpense = { id: string; title: string; amount: number; date: string }
 const emptyLegacy: LegacyExpense[] = [];
 
 export function Expenses() {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const { data, error, refresh, mutate } = useFarmData();
+  const retry = useRef<{ payload: string; id: string } | null>(null);
   const [legacy, setLegacy] = useStored("rv-expenses", emptyLegacy);
   const [importing, setImporting] = useState<LegacyExpense>();
   const [expense, setExpense] = useState<Expense>();
@@ -22,6 +27,14 @@ export function Expenses() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [failure, setFailure] = useState("");
+  const [mode, setMode] = useStored<Display | null>("rv-expense-display", null);
+  const [query, setQuery] = useState("");
+  const [filterCategory, setFilterCategory] = useState("");
+  const [filterSeason, setFilterSeason] = useState("");
+  const [filterCrop, setFilterCrop] = useState("");
+  const [period, setPeriod] = useState<Period>("week");
+  const display = mode ?? (locale === 'en' ? 'en' : 'te');
+  const notebook = expenseNotebook(data?.expenses ?? [], query, filterCategory, filterSeason, filterCrop, period);
 
   async function perform(action: () => Promise<void>, message: string) {
     setBusy(true);
@@ -41,12 +54,25 @@ export function Expenses() {
     event.preventDefault();
     const form = event.currentTarget;
     const fields = new FormData(form);
-    void perform(async () => {
-      await mutate(expense ? `expenses/${expense.id}` : "expenses", expense ? "PUT" : "POST", {
-        description: read(fields, "description"), category: read(fields, "category"),
+    const te = read(fields, "description_te");
+    const en = read(fields, "description_en");
+    if (!te && !en) {
+      setFailure(t("Enter a description in at least one language.", "కనీసం ఒక భాషలో వివరణ నమోదు చేయండి."));
+      return;
+    }
+    if (expense && !window.confirm(t("Save changes to this expense?", "ఈ ఖర్చు మార్పులు సేవ్ చేయాలా?"))) return;
+    const input = bilingualExpense({
+        description: display === "en" ? en || te : te || en, description_te: te, description_en: en,
+        category: read(fields, "category") as Category,
         amount_rupees: read(fields, "amount"), spent_on: read(fields, "date"),
         season_id: Number(read(fields, "season_id")),
-      });
+    });
+    const payload = JSON.stringify(input);
+    if (!expense && retry.current?.payload !== payload) retry.current = { payload, id: crypto.randomUUID() };
+    void perform(async () => {
+      await mutate(expense ? `expenses/${expense.id}` : "expenses", expense ? "PUT" : "POST",
+        input, expense ? undefined : retry.current?.id);
+      if (!expense) retry.current = null;
       if (importing) setLegacy(legacy.filter(({ id }) => id !== importing.id));
       form.reset();
       setImporting(undefined);
@@ -77,7 +103,7 @@ export function Expenses() {
   }
 
   return <>
-    <Heading title={t("Farm expenses", "వ్యవసాయ ఖర్చులు")} subtitle={t("Track your spending by crop, category and season.", "పంట, వర్గం, సీజన్ వారీగా మీ ఖర్చులను చూడండి.")} />
+    <Heading title={t("Digital expense notebook", "డిజిటల్ ఖర్చుల పుస్తకం")} subtitle={t("Track your spending by crop, category and season.", "పంట, వర్గం, సీజన్ వారీగా మీ ఖర్చులను చూడండి.")} />
     {error && <p className="farm-error" role="alert">{t("Farm records could not load.", "పొలం వివరాలు లోడ్ కాలేదు.")} <button type="button" onClick={() => void refresh()}>{t("Retry", "మళ్లీ ప్రయత్నించండి")}</button></p>}
     {failure && <p className="farm-error" role="alert">{failure}</p>}
     <div className="form-notice" role="status">{notice}</div>
@@ -102,12 +128,15 @@ export function Expenses() {
           <div className="panel-title"><span className="tile-icon earth"><Wallet size={20} /></span><h2>{expense ? t("Edit expense", "ఖర్చు మార్చండి") : t("Add an expense", "ఖర్చు జోడించండి")}</h2></div>
           {data.seasons.length === 0 ? <p className="empty-note">{t("Add a crop season first.", "ముందుగా పంట సీజన్‌ను జోడించండి.")}</p> :
             <form className="field-grid" onSubmit={saveExpense} key={expense?.id ?? importing?.id ?? "new"}>
-              <label>{t("Expense name", "ఖర్చు పేరు")}<input name="description" required maxLength={80} defaultValue={expense?.description ?? importing?.title} /></label>
+              <label>{t("Description", "వివరణ")} · తెలుగు<input lang="te" name="description_te" maxLength={80}
+                defaultValue={expense?.description_te || (importing && /[ఀ-౿]/.test(importing.title) ? importing.title : "")} /></label>
+              <label>{t("Description", "వివరణ")} · English<input lang="en" name="description_en" maxLength={80}
+                defaultValue={expense?.description_en || (importing && !/[ఀ-౿]/.test(importing.title) ? importing.title : "")} /></label>
               <div className="farm-grid">
                 <div className="select-field"><label htmlFor="expense-category">{t("Category", "వర్గం")}</label><select id="expense-category" name="category" required defaultValue={expense?.category ?? ""}><option value="" disabled>{t("Choose a category", "వర్గం ఎంచుకోండి")}</option>{categories.map((item) => <option key={item} value={item}>{t(...categoryNames[item])}</option>)}</select></div>
                 <div className="select-field"><label htmlFor="expense-season">{t("Crop season", "పంట సీజన్")}</label><select id="expense-season" name="season_id" required defaultValue={expense?.season_id ?? ""}><option value="" disabled>{t("Choose a season", "సీజన్ ఎంచుకోండి")}</option>{data.seasons.map((item) => <option key={item.id} value={item.id}>{item.name} · {item.crop}</option>)}</select></div>
-                <label>{t("Amount (₹)", "మొత్తం (₹)")}<input name="amount" type="text" inputMode="decimal" pattern="[0-9]{1,9}(\.[0-9]{1,2})?" maxLength={12} defaultValue={expense ? rupeeInput(expense.amount_paise) : importing?.amount.toFixed(2)} required /></label>
-                <label>{t("Date", "తేదీ")}<input name="date" type="date" defaultValue={expense?.spent_on ?? importing?.date} required /></label>
+                <label>{t("Amount (₹)", "మొత్తం (₹)")}<input name="amount" type="text" inputMode="decimal" pattern={rupeePattern} maxLength={12} defaultValue={expense ? rupeeInput(expense.amount_paise) : importing?.amount.toFixed(2)} required /></label>
+                <label>{t("Date", "తేదీ")}<input name="date" type="date" defaultValue={expense?.spent_on ?? importing?.date ?? todayInIndia()} required /></label>
               </div>
               <div className="farm-controls"><button className="primary" type="submit" disabled={busy}>{expense ? <Save size={18} /> : <Plus size={18} />}{expense ? t("Save expense", "ఖర్చు సేవ్ చేయండి") : t("Add expense", "ఖర్చు జోడించండి")}</button>{(expense || importing) && <button className="secondary" type="button" onClick={() => { setExpense(undefined); setImporting(undefined); }}>{t("Cancel", "రద్దు")}</button>}</div>
             </form>}
@@ -118,14 +147,48 @@ export function Expenses() {
         </section>
       </div>
       <section className="card form-card mt-4">
-        <div className="panel-title"><span className="tile-icon earth"><Wallet size={20} /></span><div><h2>{t("Expense history", "ఖర్చుల చరిత్ర")}</h2><p>{t("Total", "మొత్తం")} · <strong>{formatPaise(data.summary.total_paise)}</strong></p></div></div>
-        {!data.expenses.length && <p className="empty-note">{t("Your saved expenses will appear here.", "సేవ్ చేసిన ఖర్చులు ఇక్కడ కనిపిస్తాయి.")}</p>}
-        <ul className="expense-list">{data.expenses.map((item) => <li key={item.id}>
-          <div className="grow min-w-0"><strong className="break-words">{item.description}</strong><small>{item.spent_on} · {t(...categoryNames[item.category])} · {item.crop} / {item.season}</small></div>
+        <Link className="primary inline-flex mb-4" href="/voice">{t("Add expenses by voice", "మాట్లాడి ఖర్చులు జోడించండి")}</Link>
+        <div className="field-grid farm-grid">
+          <label>{t("Search expenses", "ఖర్చులు వెతకండి")}<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
+          <label>{t("Display language", "ప్రదర్శన భాష")}<select value={display} onChange={(event) => setMode(event.target.value as Display)}>
+            {displays.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+          </select></label>
+          <label>{t("Category", "వర్గం")}<select value={filterCategory} onChange={(event) => setFilterCategory(event.target.value)}>
+            <option value="">{t("All categories", "అన్ని వర్గాలు")}</option>
+            {categories.map((key) => <option key={key} value={key}>{categoryTitle(key, display)}</option>)}
+          </select></label>
+          <label>{t("Crop", "పంట")}<select value={filterCrop} onChange={(event) => setFilterCrop(event.target.value)}>
+            <option value="">{t("All crops", "అన్ని పంటలు")}</option>
+            {[...new Set(data.seasons.map((entry) => entry.crop))].map((crop) => <option key={crop}>{crop}</option>)}
+          </select></label>
+          <label>{t("Crop season", "పంట సీజన్")}<select value={filterSeason} onChange={(event) => setFilterSeason(event.target.value)}>
+            <option value="">{t("All seasons", "అన్ని సీజన్లు")}</option>
+            {data.seasons.map((entry) => <option key={entry.id} value={entry.id}>{entry.crop} · {entry.name}</option>)}
+          </select></label>
+          <label>{t("Summary period", "సారాంశ కాలం")}<select value={period} onChange={(event) => setPeriod(event.target.value as Period)}>
+            {periods.map(([key, en, te]) => <option key={key} value={key}>{t(en, te)}</option>)}
+          </select></label>
+        </div>
+        <p>{t("Cumulative expenses", "మొత్తం ఖర్చులు")} · <strong>{formatPaise(data.summary.total_paise)}</strong></p>
+        <p>{t("Matching expenses", "సరిపోలిన ఖర్చులు")} · <strong>{formatPaise(notebook.total)}</strong></p>
+        <div className="farm-grid my-3">
+          <div><h3>{period === "week" ? t("Week starting Monday", "సోమవారం మొదలయ్యే వారం") : t("Period totals", "కాలం మొత్తాలు")}</h3>
+            <ul className="expense-list">{notebook.periods.map((group) => <li key={group.label}><span className="grow">{group.label}</span><b>{formatPaise(group.total)}</b></li>)}</ul></div>
+          <div><h3>{t("Matching category totals", "సరిపోలిన వర్గాల మొత్తాలు")}</h3>
+            <ul className="expense-list">{notebook.categories.map((group) => <li key={group.label}><span className="grow">{categoryTitle(group.label, display)}</span><b>{formatPaise(group.total)}</b></li>)}</ul></div>
+        </div>
+        <h2>{t("Expense history", "ఖర్చుల చరిత్ర")}</h2>
+        {!notebook.count && <p className="empty-note">{t("No matching expenses.", "సరిపోలిన ఖర్చులు లేవు.")}</p>}
+        {notebook.days.map((group) => <div key={group.label} className="my-3">
+          <h3><time dateTime={group.label}>{group.label}</time> · {formatPaise(group.total)}</h3>
+        <ul className="expense-list">{group.entries.map((item) => <li key={item.id}>
+          <div className="grow min-w-0"><strong className="break-words">{expenseTitle(item, display)}</strong><small>{item.spent_on} · {categoryTitle(item.category, display)} · {item.crop} / {item.season}</small></div>
           <b>{formatPaise(item.amount_paise)}</b>
-          <button className="icon-button edit-button" type="button" disabled={busy} aria-label={`${t("Edit expense", "ఖర్చు మార్చండి")}: ${item.description}`} onClick={() => { setImporting(undefined); setExpense(item); document.querySelector("main")?.scrollIntoView({ block: "start" }); }}><Pencil size={17} /></button>
-          <button className="icon-button" type="button" disabled={busy} aria-label={`${t("Delete expense", "ఖర్చు తొలగించండి")}: ${item.description}`} onClick={() => remove("expenses", item.id)}><Trash2 size={17} /></button>
+          {item.receipt_scan_id && <a className="secondary" href={"/api/v1/farm/receipt-scans/" + item.receipt_scan_id + "/attachment"}>{t("Receipt", "రసీదు")}</a>}
+          <button className="icon-button edit-button" type="button" disabled={busy} aria-label={`${t("Edit expense", "ఖర్చు మార్చండి")}: ${expenseTitle(item, display)}`} onClick={() => { setImporting(undefined); setExpense(item); document.querySelector("main")?.scrollIntoView({ block: "start" }); }}><Pencil size={17} /></button>
+          <button className="icon-button" type="button" disabled={busy} aria-label={`${t("Delete expense", "ఖర్చు తొలగించండి")}: ${expenseTitle(item, display)}`} onClick={() => remove("expenses", item.id)}><Trash2 size={17} /></button>
         </li>)}</ul>
+        </div>)}
       </section>
       <div className="cost-breakdowns mt-4">
         {[

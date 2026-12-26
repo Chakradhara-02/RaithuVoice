@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "RaithuVoice",
+    "slug": "raithuvoice",
+    "version": "1.0.0",
+    "platforms": [
+      "android",
+      "ios"
+    ],
+    "ios": {
+      "bundleIdentifier": "app.raithuvoice.mobile"
+    },
+    "android": {
+      "package": "app.raithuvoice.mobile",
+      "permissions": ["android.permission.CAMERA"]
+    },
+    "plugins": [
+      "expo-secure-store",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Allow RaithuVoice to record your farm commands.",
+          "enableBackgroundRecording": false,
+          "enableBackgroundPlayback": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Allow RaithuVoice to photograph farm receipts and crop symptoms.",
+          "photosPermission": false,
+          "microphonePermission": "Allow RaithuVoice to record your farm commands."
+        }
+      ]
+    ]
+  }
+}

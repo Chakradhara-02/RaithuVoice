@@ -3,6 +3,7 @@ import os
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
@@ -12,7 +13,7 @@ from backend.models.agriculture import AgriculturalAdvice
 from backend.models.assistant import ExtractedIntent
 from backend.services.agriculture_sources import SOURCES
 from backend.services.agricultural_guidance import checked_answer, prompt_messages, source_set
-from backend.services.sarvam_chat import generate_advice
+from backend.services.sarvam_chat import ADVICE_TOOL, generate_advice
 from scripts.evaluate_agriculture import ANANTAPUR, CASES, KURNOOL, NANDYAL
 
 
@@ -37,6 +38,44 @@ class AgricultureGuidanceTests(unittest.TestCase):
         self.assertNotIn("pearl_millet", generic)
         foxtail = ids(source_set("కొర్ర పంటలో నేల తడి ఎలా ఉంచాలి?", [], NANDYAL))
         self.assertIn("foxtail_millet", foxtail)
+
+    def test_topic_retrieval_prefers_crop_specific_sources_and_scopes_history(self):
+        harvest = ids(source_set("Groundnut pods: how do I harvest and store them?", ["Red gram plants are wilting"], KURNOOL))
+        self.assertIn("groundnut_storage", harvest)
+        self.assertNotIn("red_gram_wilt", harvest)
+        self.assertNotIn("groundnut_water", harvest)
+        self.assertIn("groundnut_storage", ids(source_set("When should I dig and dry my groundnut pods?", [], ANANTAPUR)))
+        seeds = ids(source_set("I need seed for red gram", [], ANANTAPUR))
+        self.assertIn("red_gram_seeds", seeds)
+        millet = ids(source_set("Finger millet leaves have grey spots and possible blast", [], NANDYAL))
+        self.assertIn("finger_millet_blast", millet)
+        self.assertNotIn("pearl_millet_mildew", millet)
+        unsupported = ids(source_set("Which seed variety is best for tomato?", ["I grow groundnut"], ANANTAPUR))
+        self.assertEqual(unsupported, {"ap_kvk"})
+
+    def test_model_citations_must_belong_to_retrieved_evidence(self):
+        def response(source_ids):
+            function = SimpleNamespace(name=ADVICE_TOOL, arguments=json.dumps({
+                "reply": "Dry the pods before storing them.", "source_ids": source_ids,
+            }))
+            return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(tool_calls=[SimpleNamespace(function=function)]))])
+        with patch("backend.services.sarvam_chat.get_client") as sdk:
+            completions = sdk.return_value.chat.completions_v2
+            completions.side_effect = [response(["groundnut_storage"]), response(["unknown_source"])]
+            valid = generate_advice("How should I store groundnut?", ANANTAPUR, language="en-IN")
+            invalid = generate_advice("How should I store groundnut?", ANANTAPUR, language="en-IN")
+        self.assertEqual([ref.id for ref in valid.sources], ["groundnut_storage"])
+        self.assertEqual(invalid.sources, [])
+        self.assertIn("verified information", invalid.reply)
+
+    def test_bilingual_referral_skips_model_for_chemical_or_serious_questions(self):
+        with patch("backend.services.sarvam_chat.get_client") as sdk:
+            chemical = generate_advice("Which pesticide should I spray for red gram?", language="en-IN")
+            severe = generate_advice("కంది మొక్కలు వేగంగా వాడిపోతున్నాయి.", language="te-IN")
+        sdk.assert_not_called()
+        self.assertIn("local KVK", chemical.reply)
+        self.assertIn("త్వరగా", severe.reply)
+        self.assertTrue(all([source.id for source in answer.sources] == ["ap_kvk"] for answer in (chemical, severe)))
 
     def test_profile_prompt_carries_stage_only_in_farmer_text_and_excludes_name(self):
         history = ["కంది పూత దశలో ఉంది."]
@@ -104,10 +143,24 @@ class AgricultureGuidanceTests(unittest.TestCase):
 
 
 class AgricultureRouteTests(unittest.TestCase):
+    def test_text_only_referral_skips_speech_synthesis(self):
+        with TemporaryDirectory() as tmp, patch.dict(os.environ, {
+            "RAITHUVOICE_LOCAL_AI": "1",
+            "RAITHUVOICE_DB_PATH": str(Path(tmp) / "test.sqlite3"),
+        }), TestClient(app, base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client, patch("backend.routes.assistant.speech_audio") as audio:
+            client.post("/api/farm/session").raise_for_status()
+            reply = client.post("/api/v1/farm/assistant/turn", json={
+                "message": "Which fungicide should I spray on groundnut?", "reply_language": "en-IN", "narrate": False,
+            }).raise_for_status().json()
+            self.assertEqual(reply["sources"][0]["id"], "ap_kvk")
+            self.assertIsNone(reply["audio_base64"])
+            audio.assert_not_called()
+
     def test_assistant_loads_owned_profile_and_returns_references(self):
         with TemporaryDirectory() as tmp, patch.dict(os.environ, {
+            "RAITHUVOICE_LOCAL_AI": "1",
             "RAITHUVOICE_DB_PATH": str(Path(tmp) / "test.sqlite3"),
-        }), TestClient(app) as client:
+        }), TestClient(app, base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
             client.post("/api/farm/session").raise_for_status()
             profile = {"name": "Test", **KURNOOL}
             client.put("/api/farm/profile", json=profile).raise_for_status()

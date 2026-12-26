@@ -5,17 +5,20 @@ import secrets
 import sqlite3
 from typing import Annotated
 
-from fastapi import APIRouter, Cookie, Depends, HTTPException, Path, Query, Request, Response
+from fastapi import APIRouter, Cookie, Depends, Header, HTTPException, Path, Query, Request, Response
 
 from backend.database import connect
+from backend.device_auth import bearer_token, mobile_owner
 from backend.models.farm import (
     Category, CropSeason, ExpenseInput, ExpenseRecord, ExpenseSummary,
     FarmProfile, FarmWorkspace, SavedSeason,
 )
+from backend.services.finance import Finance
 from backend.services.farm_records import FarmRecords, MissingRecord, RecordConflict
 
 router = APIRouter(prefix="/farm")
 SESSION_COOKIE = "rv_farm_session"
+API_COOKIE = "rv_farm_api_session"
 SESSION_SECONDS = 60 * 60 * 24 * 365
 Session = Annotated[str | None, Cookie(alias=SESSION_COOKIE)]
 RecordID = Annotated[int, Path(gt=0, le=2**63 - 1)]
@@ -47,8 +50,15 @@ def existing_owner(db: sqlite3.Connection, session: str | None) -> str | None:
     return owner if db.execute("SELECT 1 FROM workspaces WHERE owner = ?", (owner,)).fetchone() else None
 
 
-def owned_records(db: Database, response: Response, session: Session = None) -> FarmRecords:
-    owner = existing_owner(db, session)
+def request_owner(request: Request, db: sqlite3.Connection) -> str | None:
+    token = bearer_token(request)
+    if token:
+        return mobile_owner(db, token)
+    return existing_owner(db, request.cookies.get(API_COOKIE) or request.cookies.get(SESSION_COOKIE))
+
+
+def owned_records(request: Request, db: Database, response: Response) -> FarmRecords:
+    owner = request_owner(request, db)
     if not owner:
         raise HTTPException(401, "Open a private farm session first.")
     response.headers["Cache-Control"] = "no-store"
@@ -61,15 +71,24 @@ Records = Annotated[FarmRecords, Depends(owned_records)]
 @router.post("/session", status_code=204)
 def start_session(request: Request, db: Database, session: Session = None) -> Response:
     response = Response(status_code=204, headers={"Cache-Control": "no-store"})
+    api_cookie = request.cookies.get(API_COOKIE)
+    if existing_owner(db, api_cookie):
+        return response
     if not existing_owner(db, session):
         session = secrets.token_urlsafe(32)
         owner = hashlib.sha256(session.encode("ascii")).hexdigest()
         db.execute("INSERT INTO workspaces(owner) VALUES (?)", (owner,))
-        response.set_cookie(
-            SESSION_COOKIE, session, max_age=SESSION_SECONDS, path="/api/farm",
-            httponly=True, samesite="strict",
-            secure=request.url.scheme == "https" or os.getenv("FARM_SECURE_COOKIE") == "1",
-        )
+        if not request.url.path.startswith("/api/v1/"):
+            response.set_cookie(
+                SESSION_COOKIE, session, max_age=SESSION_SECONDS, path="/api/farm",
+                httponly=True, samesite="strict",
+                secure=request.url.scheme == "https" or os.getenv("FARM_SECURE_COOKIE") == "1",
+            )
+    response.set_cookie(
+        API_COOKIE, session, max_age=SESSION_SECONDS, path="/api",
+        httponly=True, samesite="strict",
+        secure=request.url.scheme == "https" or os.getenv("FARM_SECURE_COOKIE") == "1",
+    )
     return response
 
 
@@ -140,7 +159,11 @@ def summarize_expenses(
 
 
 @router.post("/expenses", response_model=ExpenseRecord, status_code=201)
-def add_expense(expense: ExpenseInput, records: Records):
+def add_expense(expense: ExpenseInput, records: Records, idempotency_key: Annotated[
+    str | None, Header(pattern=r"^[0-9a-f]{32}$|^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$")
+] = None):
+    if idempotency_key:
+        return Finance(records).confirm_expense(expense, idempotency_key)
     return records.save_expense(expense)
 
 

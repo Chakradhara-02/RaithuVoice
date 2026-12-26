@@ -6,6 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+import httpx
 from fastapi.testclient import TestClient
 from sarvamai.core.api_error import ApiError
 
@@ -24,8 +25,9 @@ def wav_clip(seconds):
 class SubmissionAuditTests(unittest.TestCase):
     def setUp(self):
         folder = self.enterContext(TemporaryDirectory())
-        self.enterContext(patch.dict(os.environ, {"RAITHUVOICE_DB_PATH": str(Path(folder) / "audit.sqlite3")}))
-        self.client = self.enterContext(TestClient(app))
+        self.enterContext(patch.dict(os.environ, {"RAITHUVOICE_LOCAL_AI": "1", "RAITHUVOICE_DB_PATH": str(Path(folder) / "audit.sqlite3")}))
+        self.client = self.enterContext(TestClient(app, base_url="http://127.0.0.1", client=("127.0.0.1", 50000)))
+        self.client.post("/api/farm/session").raise_for_status()
 
     def test_oversized_body_stops_before_route_and_chunked_multipart_returns_413(self):
         with patch("backend.request_limits.AUDIO_BODY_LIMIT", 2048), patch(
@@ -80,6 +82,21 @@ class SubmissionAuditTests(unittest.TestCase):
                 self.assertEqual(response.headers.get("retry-after"), "17")
                 self.assertNotIn("private upstream data", response.text)
                 stub.assert_called_once()
+
+    def test_audio_and_intent_network_errors_have_safe_statuses(self):
+        cases = [
+            ("backend.routes.speech.synthesize_wav", "/api/speak", {"json": {"text": "test"}}),
+            ("backend.routes.transcription.transcribe_audio", "/api/transcribe",
+             {"files": {"file": ("sample.wav", wav_clip(1))}}),
+            ("backend.routes.assistant.extract_intent", "/api/farm/assistant/turn", {"json": {"message": "test"}}),
+        ]
+        for target, path, options in cases:
+            for kind, status in ((httpx.ReadTimeout, 504), (httpx.ConnectError, 502)):
+                with self.subTest(path=path, kind=kind), patch(target, side_effect=kind("private upstream data")) as stub:
+                    response = self.client.post(path, **options)
+                    self.assertEqual(response.status_code, status)
+                    self.assertNotIn("private upstream data", response.text)
+                    stub.assert_called_once()
 
     def test_invalid_retry_after_is_discarded(self):
         throttle = ApiError(status_code=429, headers={"retry-after": "corrupt retry hint"})

@@ -1,45 +1,59 @@
-import os
 from contextlib import asynccontextmanager
-from pathlib import Path
 
-from dotenv import load_dotenv
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.exceptions import HTTPException
 
+from backend.http_errors import RequestLog, http_error, unexpected_error, validation_error
+from backend.settings import API_V1, PRODUCTION, cors_origins, validate_production
+from backend.monitoring import configure_monitoring, flush_monitoring
 from backend.routes.api import router
+from backend.routes.ai_access import router as ai_access_router
 from backend.routes.assistant import router as assistant_router
 from backend.database import initialize_database
 from backend.request_limits import RequestLimits
 from backend.routes.farm import router as farm_router
+from backend.routes.devices import router as devices_router
+from backend.routes.management import router as management_router
+from backend.routes.bookkeeping import router as bookkeeping_router
+from backend.routes.crop_assessment import router as crop_assessment_router
 from backend.routes.profitability import router as profitability_router
 from backend.routes.speech import router as speech_router
-
-load_dotenv(Path(__file__).resolve().parents[1] / ".env", interpolate=False)
-
-default_origins = ",".join(
-    f"http://{host}:{port}"
-    for host in ("localhost", "127.0.0.1")
-    for port in (3000, 5173)
-)
-origins = os.getenv("CORS_ORIGINS", default_origins)
+from backend.services.api_access import APIAccess
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    validate_production()
+    configure_monitoring()
     initialize_database()
-    yield
+    try:
+        yield
+    finally:
+        flush_monitoring()
 
 
-app = FastAPI(title="RaithuVoice", lifespan=lifespan)
+app = FastAPI(
+    title="RaithuVoice", version="1.0.0", lifespan=lifespan,
+    docs_url=None if PRODUCTION else "/docs",
+    redoc_url=None if PRODUCTION else "/redoc",
+    openapi_url=None if PRODUCTION else "/openapi.json",
+)
+app.add_exception_handler(HTTPException, http_error)
+app.add_exception_handler(RequestValidationError, validation_error)
+app.add_exception_handler(Exception, unexpected_error)
+app.add_middleware(APIAccess)
 app.add_middleware(RequestLimits)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[origin.strip() for origin in origins.split(",") if origin.strip()],
-    allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
-    expose_headers=["Retry-After"],
+    allow_origins=cors_origins(),
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
+    allow_headers=["Content-Type", "Authorization", "Idempotency-Key"],
+    expose_headers=["Retry-After", "X-Request-ID"],
 )
-app.include_router(router, prefix="/api")
-app.include_router(speech_router, prefix="/api")
-app.include_router(farm_router, prefix="/api")
-app.include_router(profitability_router, prefix="/api")
-app.include_router(assistant_router, prefix="/api")
+app.add_middleware(RequestLog)
+for routes in (router, speech_router, farm_router, management_router, profitability_router, assistant_router,
+               bookkeeping_router, crop_assessment_router, ai_access_router):
+    app.include_router(routes, prefix="/api")
+    app.include_router(routes, prefix=API_V1)
+app.include_router(devices_router, prefix=API_V1)

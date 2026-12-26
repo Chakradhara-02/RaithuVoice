@@ -2,6 +2,9 @@ import os
 import sqlite3
 from pathlib import Path
 
+from backend.farm_migration import API_ACCESS_MIGRATION, BUDGET_RECEIPT_MIGRATION, FINANCE_MIGRATION, MIGRATION, NOTEBOOK_MIGRATION
+from backend.device_auth import DEVICE_SCHEMA
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS workspaces (
     owner TEXT PRIMARY KEY
@@ -81,6 +84,31 @@ def initialize_database() -> None:
     db = connect()
     try:
         db.execute("PRAGMA journal_mode = WAL")
-        db.executescript(SCHEMA)
+        with db:
+            db.execute("BEGIN IMMEDIATE")
+            version = db.execute("PRAGMA user_version").fetchone()[0]
+            if version > 6:
+                raise RuntimeError(f"Unsupported farm database version {version}.")
+            migration = (SCHEMA + MIGRATION if version == 0 else "") + (DEVICE_SCHEMA if version < 2 else "")
+            if version < 3:
+                migration += NOTEBOOK_MIGRATION
+            if version < 4:
+                migration += FINANCE_MIGRATION
+            if version < 5:
+                migration += BUDGET_RECEIPT_MIGRATION
+            if version < 6:
+                migration += API_ACCESS_MIGRATION
+            if migration:
+                statement = ""
+                for line in migration.splitlines(keepends=True):
+                    statement += line
+                    if sqlite3.complete_statement(statement):
+                        db.execute(statement)
+                        statement = ""
+                if statement.strip():
+                    raise RuntimeError("Incomplete farm migration statement.")
+                if db.execute("PRAGMA foreign_key_check").fetchone():
+                    raise RuntimeError("Farm migration failed its foreign key check.")
+                db.execute("PRAGMA user_version = 6")
     finally:
         db.close()

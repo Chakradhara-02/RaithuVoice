@@ -22,12 +22,14 @@ def transcribe(
     return transcribe_upload(file, input_audio_codec)
 
 
-def transcribe_upload(file: UploadFile, input_audio_codec: str | None) -> TranscriptionResponse:
+def transcribe_upload(file: UploadFile, input_audio_codec: str | None, *, multilingual: bool = False) -> TranscriptionResponse:
     size = file.size or 0
     if size > MAX_BYTES:
         raise HTTPException(413, "The recording exceeds the 32 MiB upload limit.")
 
     try:
+        if multilingual:
+            return transcribe_audio(file.file, size, input_audio_codec, multilingual=True)
         return transcribe_audio(file.file, size, input_audio_codec)
     except InvalidAudio as error:
         raise HTTPException(422, str(error)) from None
